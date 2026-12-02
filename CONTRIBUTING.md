@@ -93,7 +93,9 @@ Everything is automated — nobody publishes from a laptop.
    bump, the regenerated `CHANGELOG.md` and the refreshed `package-lock.json`.
 3. Review that pull request — it is the last chance to read the changelog before it is
    public.
-4. Merge it. The same workflow then publishes to npm with
+4. Merge it. The same workflow then publishes to npm via
+   [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers) (no
+   `NPM_TOKEN`), with
    [provenance](https://docs.npmjs.com/generating-provenance-statements), pushes the
    `v<version>` tag, creates the GitHub release and redeploys Storybook to GitHub Pages.
 
@@ -116,12 +118,11 @@ The automation depends on:
 
 | What | Where |
 | --- | --- |
-| `NPM_TOKEN` secret — npm granular access token, **Read and write** on `@still-void/ui`, with **Bypass 2FA** enabled | Settings → Secrets and variables → Actions |
+| Trusted publisher for `@still-void/ui`: GitHub Actions, repo `KalleoPinheiro/still-void`, workflow `release.yml`, no environment. Enable **Allow npm publish** if the Release workflow should go live without a manual stage approval. | npmjs.com → package settings → Trusted Publisher |
 | *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions |
 | Pages source: **GitHub Actions** | Settings → Pages |
 
-npm retired classic tokens (including the old "Automation" type) in December 2025 — every
-publish token is now a granular access token, capped at a 90-day lifetime, so `NPM_TOKEN`
-needs rotating before it expires. [OIDC trusted publishing](https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow/)
-is the longer-term alternative npm now recommends, which removes the rotation burden
-entirely — worth revisiting once the workflow supports it.
+Releases on `main` authenticate with OIDC (`id-token: write` in `release.yml`) and do
+not use `NPM_TOKEN`. The **Snapshot** (canary) workflow still needs a granular
+`NPM_TOKEN` with publish (or stage) access until it is moved to trusted publishing
+too.
