@@ -992,7 +992,7 @@ describe('Toast Handles (T12)', () => {
     const user = userEvent.setup();
 
     function TestComponent() {
-      const { toast, dismiss, dismissAll, toasts } = useToast();
+      const { toast, dismissAll, toasts } = useToast();
       const [handle, setHandle] = React.useState<any>(null);
 
       return (
@@ -1489,7 +1489,7 @@ describe('Toast Mutation Coverage (F8 — M3, M9)', () => {
 
     function TestComponent() {
       const { toast, toasts, dismiss } = useToast();
-      const [handles, setHandles] = React.useState<any[]>([]);
+      const [, setHandles] = React.useState<any[]>([]);
 
       return (
         <div>

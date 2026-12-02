@@ -139,6 +139,43 @@
   --sv-warning-ink: oklch(0.53 0.11 75);
 }
 
+/* Nested dark island: `data-theme="dark"` on any element inside a light page.
+   Repeats the dark color tokens, because `:root` alone only applies at the
+   root. The two `*-ink` groups are re-pointed explicitly: custom properties
+   inherit as *resolved* values, so without this the island would inherit the
+   light page's darkened inks. In dark mode every ink equals its surface color,
+   so `--sv-accent-ink: var(--sv-accent)` follows the page's active accent
+   without needing `data-accent` on the island. (A light island inside a dark
+   page also needs `data-accent` on the island, for the same reason.) */
+[data-theme='dark'] {
+  --sv-bg: #0a0a0c;
+  --sv-bg-elev: #111114;
+  --sv-surface: #16161b;
+  --sv-surface-2: #1c1c22;
+  --sv-border: rgba(255, 255, 255, 0.08);
+  --sv-border-strong: rgba(255, 255, 255, 0.14);
+  --sv-control-border: #6b6b76;
+  --sv-text: #ededf0;
+  --sv-text-2: #8b8b96;
+  --sv-text-3: #83838f;
+  --sv-accent-cyan-ink: var(--sv-accent-cyan);
+  --sv-accent-violet-ink: var(--sv-accent-violet);
+  --sv-accent-mint-ink: var(--sv-accent-mint);
+  --sv-accent-amber-ink: var(--sv-accent-amber);
+  --sv-accent-ink: var(--sv-accent);
+  --sv-danger-ink: var(--sv-danger);
+  --sv-success-ink: var(--sv-success);
+  --sv-info-ink: var(--sv-info);
+  --sv-warning-ink: var(--sv-warning);
+  color-scheme: dark;
+}
+
+/* An island also re-sets its text color: `color` inherits as the page's
+   resolved value, so island text would otherwise keep the outer theme's ink. */
+[data-theme]:not(:root) {
+  color: var(--sv-text);
+}
+
 /* Accent switching is pure CSS — works in Server Components. */
 [data-accent='cyan'] {
   --sv-accent: var(--sv-accent-cyan);
@@ -169,30 +206,42 @@
    ============================================================ */
 
 /* .sv-gradient-border — the system's visual signature.
-   Never replace with box-shadow. */
-.sv-gradient-border {
-  position: relative;
-  background: var(--sv-surface);
-  border-radius: var(--sv-radius-lg);
-}
-.sv-gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    var(--sv-accent) 0%,
-    transparent 40%,
-    transparent 60%,
-    var(--sv-border-strong) 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+   Never replace with box-shadow.
+
+   Lives in Tailwind's `components` layer (the statement below fixes the
+   standard v4 order even when this file loads before Tailwind), so a
+   utility on the same element — `rounded-md`, `bg-*` — wins over the
+   default radius/background instead of losing to unlayered CSS. Up to 3.5.1
+   it was unlayered and beat those utilities. Without Tailwind, the only
+   difference is that the app's own unlayered CSS on the same element now
+   wins too. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .sv-gradient-border {
+    position: relative;
+    background: var(--sv-surface);
+    border-radius: var(--sv-radius-lg);
+  }
+  .sv-gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--sv-accent) 0%,
+      transparent 40%,
+      transparent 60%,
+      var(--sv-border-strong) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
 }
 
 /* Cards have no shadow — hover lifts via border/transform only. */

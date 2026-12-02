@@ -9,33 +9,47 @@
  *
  * This layer strips all box-shadow from shadcn/ui classes and documents
  * the Still Void constraints for consuming components.
+ *
+ * Cascade: up to 3.5.1 every rule here carried `!important` inside
+ * `@layer components`, because Tailwind's `shadow-*` utilities live in the
+ * later `utilities` layer and would otherwise win. Instead, the rules now live
+ * in their own `sv-overrides` layer, explicitly ordered after Tailwind's four
+ * layers by the statement below — so it wins over `shadow-*` utilities
+ * without `!important`, whichever file is imported first (the first
+ * `@layer` statement to name a layer fixes its position; Tailwind v4 declares
+ * the same four names in the same order). Two deliberate consequences:
+ * an explicit `shadow-lg!` (important utility) and the consumer's own
+ * unlayered CSS now win over this file — both are the consumer saying "I
+ * really mean this shadow".
  */
 
-@layer components {
+@layer theme, base, components, utilities, sv-overrides;
+
+@layer sv-overrides {
   /* Button family - strip shadows */
   .btn,
   [class*="btn-"],
   button {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Card family - strip shadows */
   .card,
   [class*="card-"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Dialog family - strip shadows */
   .dialog,
   [class*="dialog-"],
   [role="dialog"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Popover family - strip shadows */
   .popover,
   [class*="popover-"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Dropdown/Menu family - strip shadows */
@@ -45,19 +59,19 @@
   [class*="menu-"],
   [role="menu"],
   [role="menuitem"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Tooltip family - strip shadows */
   .tooltip,
   [class*="tooltip-"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Alert family - strip shadows */
   .alert,
   [class*="alert-"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Input, Select, Textarea - strip shadows */
@@ -67,7 +81,7 @@
   .input,
   .select,
   .textarea {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Modal, Drawer - strip shadows */
@@ -75,24 +89,24 @@
   [class*="modal-"],
   .drawer,
   [class*="drawer-"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Badge - strip shadows */
   .badge,
   [class*="badge-"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Tabs - strip shadows */
   .tabs,
   [class*="tabs-"],
   [role="tablist"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 
   /* Catch-all for any remaining Tailwind shadow utilities */
   [class*="shadow"] {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 }

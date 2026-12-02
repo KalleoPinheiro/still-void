@@ -38,6 +38,7 @@ export function ThemeScript({ storageKey = DEFAULT_STORAGE_KEY, nonce }: ThemeSc
 
   const script = `(function(){try{var s=JSON.parse(localStorage.getItem(${key})||"null");if(!s)return;var m=${modes},a=${accents},r=document.documentElement;if(m.indexOf(s.mode)!==-1)r.setAttribute("data-theme",s.mode);if(a.indexOf(s.accent)!==-1)r.setAttribute("data-accent",s.accent);}catch(e){}})();`;
 
-  // eslint-disable-next-line react/no-danger
+  // Inline script by design: it has to run before first paint, or a returning
+  // visitor sees the wrong theme flash.
   return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />;
 }

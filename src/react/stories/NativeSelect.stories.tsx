@@ -47,12 +47,12 @@ export const SharedFrame: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '320px' }}>
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Input</label>
-        <Input type="text" placeholder="Same height, radius, border" />
+        <label htmlFor="shared-frame-input" style={{ display: 'block', marginBottom: '0.5rem' }}>Input</label>
+        <Input id="shared-frame-input" type="text" placeholder="Same height, radius, border" />
       </div>
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem' }}>NativeSelect</label>
-        <NativeSelect defaultValue="nursing">
+        <label htmlFor="shared-frame-select" style={{ display: 'block', marginBottom: '0.5rem' }}>NativeSelect</label>
+        <NativeSelect id="shared-frame-select" defaultValue="nursing">
           <option value="nursing">Nursing</option>
           <option value="cardiology">Cardiology</option>
         </NativeSelect>

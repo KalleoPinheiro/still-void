@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 import { Icon } from '../../components/ui/icon';
 import { cx } from '../../recipes/cx';
 import { footer, footerClasses, header, headerClasses, logo, logoClasses } from '../../recipes/shell';
+import { safeHref } from '../../lib/safe-href';
 import type { LinkComponent, NavItem } from '../../types';
 
 /*
@@ -22,7 +23,7 @@ export function Logo({ label, href = '/', linkAs = 'a', className, ...rest }: Lo
   // narrow LinkComponent contract does not enumerate.
   const LinkAs = linkAs as ElementType;
   return (
-    <LinkAs href={href} className={cx(logo(), className)} {...rest}>
+    <LinkAs href={safeHref(href)} className={cx(logo(), className)} {...rest}>
       <span className={logoClasses.dot} aria-hidden="true" />
       {label}
     </LinkAs>
@@ -71,7 +72,7 @@ export function Header({
             {items.map((item) => (
               <LinkAs
                 key={item.href}
-                href={item.href}
+                href={safeHref(item.href)}
                 className={item.active ? headerClasses.linkActive : headerClasses.link}
                 aria-current={item.active ? 'page' : undefined}
               >
@@ -101,7 +102,7 @@ export function Footer({ author, links = [], children, linkAs: LinkAs = 'a', cla
       {links.length > 0 && (
         <div className={footerClasses.links}>
           {links.map((link) => (
-            <LinkAs key={link.href} href={link.href} className={footerClasses.link}>
+            <LinkAs key={link.href} href={safeHref(link.href)} className={footerClasses.link}>
               {link.label}
             </LinkAs>
           ))}

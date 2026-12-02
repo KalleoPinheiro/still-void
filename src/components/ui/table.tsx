@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/no-redundant-roles -- the explicit roles are the point: a stacked
+   table changes `display`, and Safari/VoiceOver then drop the implicit table semantics. */
 import * as React from "react"
 import { cn } from "../../lib/utils"
 import { table, tableClasses } from "../../recipes/table"
@@ -96,6 +98,7 @@ export interface TableCellProps
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
   ({ className, label, ...props }, ref) => (
     <td
+      // eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role -- see file header
       role="cell"
       className={cn(tableClasses.td, className)}
       data-label={label}

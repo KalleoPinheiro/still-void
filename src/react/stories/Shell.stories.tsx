@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Footer, Header, Logo } from '../components/Shell';
+import { Header, Logo } from '../components/Shell';
 
 const meta: Meta<typeof Header> = {
   title: 'Shell/Header',

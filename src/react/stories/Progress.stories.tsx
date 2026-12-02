@@ -28,15 +28,15 @@ export const ClinicalScores: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '16px', width: '280px' }}>
       <div>
-        <span style={{ fontSize: '0.8125rem' }}>PUSH (0–17)</span>
+        <span style={{ fontSize: 'var(--sv-text-sm)' }}>PUSH (0–17)</span>
         <Progress value={9} max={17} />
       </div>
       <div>
-        <span style={{ fontSize: '0.8125rem' }}>DET (0–15)</span>
+        <span style={{ fontSize: 'var(--sv-text-sm)' }}>DET (0–15)</span>
         <Progress value={3} max={15} />
       </div>
       <div>
-        <span style={{ fontSize: '0.8125rem' }}>Escala de dor (0–10)</span>
+        <span style={{ fontSize: 'var(--sv-text-sm)' }}>Escala de dor (0–10)</span>
         <Progress value={6} max={10} />
       </div>
     </div>

@@ -68,6 +68,8 @@ const expectedExports = [
   'TooltipTrigger',
   'TooltipContent',
   'TooltipProvider',
+  'Combobox',
+  'defaultComboboxLabels',
 ] as const;
 
 describe('react/client/shadcn re-export barrel', () => {

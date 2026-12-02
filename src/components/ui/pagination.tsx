@@ -1,4 +1,5 @@
 import * as React from "react"
+import { safeHref } from "../../lib/safe-href"
 import { cn } from "../../lib/utils"
 import { Icon } from "./icon"
 
@@ -67,9 +68,10 @@ const PaginationLink = React.forwardRef<HTMLAnchorElement | HTMLButtonElement, P
 
     if (href !== undefined) {
       return (
+        // eslint-disable-next-line jsx-a11y/anchor-has-content -- content arrives as children via props
         <a
           ref={ref as React.Ref<HTMLAnchorElement>}
-          href={href}
+          href={safeHref(href)}
           className={sharedClassName}
           {...sharedAria}
           {...(props as React.ComponentPropsWithoutRef<"a">)}

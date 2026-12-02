@@ -44,8 +44,7 @@ function DemoNav() {
       {navItems.map(({ icon: ItemIcon, label }) => (
         <a
           key={label}
-          href="#"
-          onClick={(e) => e.preventDefault()}
+          href={`#${label.toLowerCase()}`}
           className="sv-demo-nav-link"
           style={{
             padding: 'var(--sv-space-2) var(--sv-space-3)',

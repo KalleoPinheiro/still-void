@@ -127,9 +127,9 @@ export const Sizes: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Small</label>
+        <label htmlFor="select-size-sm" style={{ display: 'block', marginBottom: '0.5rem' }}>Small</label>
         <Select>
-          <SelectTrigger style={{ width: '150px', fontSize: 'var(--sv-text-sm)' }}>
+          <SelectTrigger id="select-size-sm" style={{ width: '150px', fontSize: 'var(--sv-text-sm)' }}>
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
@@ -139,9 +139,9 @@ export const Sizes: Story = {
         </Select>
       </div>
       <div>
-        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Default</label>
+        <label htmlFor="select-size-default" style={{ display: 'block', marginBottom: '0.5rem' }}>Default</label>
         <Select>
-          <SelectTrigger style={{ width: '200px' }}>
+          <SelectTrigger id="select-size-default" style={{ width: '200px' }}>
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>

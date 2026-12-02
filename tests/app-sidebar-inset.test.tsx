@@ -48,7 +48,7 @@ describe('SidebarInset', () => {
   })
 
   it('should accept data attributes', () => {
-    const { container } = render(
+    render(
       <SidebarProvider>
         <SidebarInset data-testid="inset">
           <div>Content</div>

@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { type ReactNode } from 'react'
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   SidebarProvider,
   SidebarPanel,

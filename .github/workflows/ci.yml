@@ -34,6 +34,7 @@ jobs:
       # workflow, so a compromised dev dependency is not "dev-only". Fix with
       # `npm audit fix` or a scoped `overrides` entry in package.json.
       - run: npm audit --audit-level=low
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

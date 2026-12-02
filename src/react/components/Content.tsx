@@ -18,6 +18,7 @@ import {
 } from '../../recipes/content';
 import { resolveCategoryColor } from '../../tokens/categories';
 import type { LinkComponent, PostSummary } from '../../types';
+import { safeHref } from '../../lib/safe-href';
 
 /* All components in this file are Server Component safe. */
 
@@ -104,7 +105,7 @@ export function PostCard({ post, dense, linkAs: LinkAs = 'a', meta, className, c
     <article className={cx(postCard({ dense }), className)} {...rest}>
       {meta ?? <PostMeta post={post} />}
       <h3 className={postCardClasses.title}>
-        <LinkAs href={post.href}>{post.title}</LinkAs>
+        <LinkAs href={safeHref(post.href)}>{post.title}</LinkAs>
       </h3>
       {!dense && post.excerpt && <p className={postCardClasses.excerpt}>{post.excerpt}</p>}
       {children}
@@ -140,7 +141,7 @@ export function FeaturedPostCard({
         {eyebrow}
         {meta ?? <PostMeta post={post} />}
         <h2 className={featuredPostCardClasses.title}>
-          <LinkAs href={post.href}>{post.title}</LinkAs>
+          <LinkAs href={safeHref(post.href)}>{post.title}</LinkAs>
         </h2>
         {post.excerpt && <p className={postCardClasses.excerpt}>{post.excerpt}</p>}
         {children}

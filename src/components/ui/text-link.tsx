@@ -1,4 +1,5 @@
 import * as React from "react"
+import { safeHref } from "../../lib/safe-href"
 import { cx } from "../../recipes/cx"
 import { Slot } from "./slot"
 
@@ -15,12 +16,14 @@ export interface TextLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
  * ring, 24px minimum target (44px on touch). Server-safe.
  */
 const TextLink = React.forwardRef<HTMLAnchorElement, TextLinkProps>(
-  ({ className, asChild = false, ...props }, ref) => {
+  ({ className, asChild = false, href, ...props }, ref) => {
     const classes = cx("sv-link", className)
+    const linkProps = href === undefined ? props : { ...props, href: safeHref(href) }
     if (asChild) {
-      return <Slot ref={ref as React.Ref<HTMLElement>} className={classes} {...props} />
+      return <Slot ref={ref as React.Ref<HTMLElement>} className={classes} {...linkProps} />
     }
-    return <a ref={ref} className={classes} {...props} />
+    // eslint-disable-next-line jsx-a11y/anchor-has-content -- content arrives as children via props
+    return <a ref={ref} className={classes} {...linkProps} />
   },
 )
 TextLink.displayName = "TextLink"
