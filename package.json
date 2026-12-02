@@ -75,7 +75,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && npm run build:css",
+    "build": "node scripts/clean-dist.mjs && tsup && npm run build:css",
     "build:css": "node scripts/copy-css.mjs",
     "dev": "tsup --watch",
     "test": "vitest run",
@@ -87,7 +87,8 @@
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run build && changeset publish",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "check:treeshake": "node scripts/check-treeshake.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -113,6 +114,7 @@
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^4.1.10",
     "autoprefixer": "^10.5.4",
+    "esbuild": "^0.27.7",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.26",
     "publint": "^0.3.22",
