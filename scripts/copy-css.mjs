@@ -1,6 +1,7 @@
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { splitStyleCss } from './css-layers.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const dist = path.join(root, 'dist');
@@ -16,4 +17,12 @@ await copyFile(
   path.join(root, 'src/css/shadcn-overrides.css'),
   path.join(dist, 'shadcn-overrides.css'),
 );
+
+// Optional per-family layers (see scripts/css-layers.mjs). style.css above
+// stays the complete stylesheet.
+const layers = splitStyleCss(await readFile(path.join(root, 'src/css/style.css'), 'utf8'));
+await mkdir(path.join(dist, 'css'), { recursive: true });
+for (const [name, css] of Object.entries(layers)) {
+  await writeFile(path.join(dist, 'css', `${name}.css`), css);
+}
 console.log('CSS copied to dist/');

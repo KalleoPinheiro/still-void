@@ -28,7 +28,7 @@ const probes = [
   ['CopyButton', 'react/client', 12_000, ['@radix-ui/']],
   ['Tooltip', 'react/client', 120_000, ['@radix-ui/react-select', '@radix-ui/react-dropdown-menu', '@radix-ui/react-dialog']],
   ['Dialog', 'react/client', 120_000, ['@radix-ui/react-select', '@radix-ui/react-dropdown-menu', '@radix-ui/react-toast']],
-  ['Button', 'react', 40_000, ['@radix-ui/']],
+  ['Button', 'react', 6_000, ['@radix-ui/', 'tailwind-merge']],
   ['cx', 'react', 1_000, ['tailwind-merge', '@heroicons/']],
   ['colors', 'react', 2_000, ['tailwind-merge', '@heroicons/']],
 ];
