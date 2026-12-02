@@ -83,8 +83,8 @@ describe('style.css Badge section — CSS contract', () => {
     expect(badgeSection).toContain(selector);
   });
 
-  test('the default variant background follows data-accent, not a fixed hue', () => {
-    expect(badgeSection).toMatch(/\.sv-badge\s*\{[^}]*background:\s*var\(--sv-accent\)/);
+  test('the default variant background follows data-accent (its ink step), not a fixed hue', () => {
+    expect(badgeSection).toMatch(/\.sv-badge\s*\{[^}]*background:\s*var\(--sv-accent-ink\)/);
   });
 
   test('no rule in the Badge section uses box-shadow (Flat-By-Default)', () => {

@@ -120,7 +120,7 @@ const baseRules = [
       'border-radius': 'var(--sv-radius-full)',
       // One-Accent Rule: the default badge follows [data-accent] instead of
       // locking to cyan. A fixed hue here is the regression to catch.
-      background: 'var(--sv-accent)',
+      background: 'var(--sv-accent-ink)',
     },
   },
 ];
