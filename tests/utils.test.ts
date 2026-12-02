@@ -10,8 +10,10 @@ describe('cn', () => {
     expect(cn('a', false, null, undefined, 'b')).toBe('a b');
   });
 
-  test('resolves conflicting Tailwind utility classes, last wins', () => {
-    expect(cn('px-2', 'px-4')).toBe('px-4');
+  test('passes Tailwind utilities through untouched (no tailwind-merge since 3.6)', () => {
+    // Component classes are sv-*, never utilities: there is no component/consumer
+    // conflict to resolve, so the consumer's className reaches the DOM as written.
+    expect(cn('sv-btn', 'px-2 px-4')).toBe('sv-btn px-2 px-4');
   });
 
   test('merges conditional object-style class inputs from clsx', () => {

@@ -225,11 +225,17 @@ export function useSidebar(): SidebarContextValue {
  * drawer in portal below breakpoint.
  */
 export interface SidebarPanelProps extends ComponentPropsWithoutRef<'aside'> {
+  /** Accessible title of the mobile drawer. Defaults to `"Navigation"`. */
   title?: string
+  /** Accessible name of the drawer's close button. Defaults to `"Close sidebar"`. */
+  closeLabel?: string
 }
 
 export const SidebarPanel = forwardRef<HTMLElement, SidebarPanelProps>(
-  function SidebarPanel({ className, title = 'Navigation', children, ...props }, ref) {
+  function SidebarPanel(
+    { className, title = 'Navigation', closeLabel = 'Close sidebar', children, ...props },
+    ref,
+  ) {
     const { open, setOpen, isMobile, collapsible, panelId, triggerRef } = useSidebar()
 
     // R5-03 AC-4: collapsible="none" is always expanded in flow — never a
@@ -268,7 +274,7 @@ export const SidebarPanel = forwardRef<HTMLElement, SidebarPanelProps>(
               <Dialog.Title className="sv-sr-only">{title}</Dialog.Title>
               <div className="sv-app-sidebar__body">{children}</div>
               <Dialog.Close className="sv-dialog__close" asChild>
-                <button aria-label="Close sidebar">
+                <button type="button" aria-label={closeLabel}>
                   <Icon name="x" />
                 </button>
               </Dialog.Close>
@@ -299,6 +305,7 @@ SidebarPanel.displayName = 'SidebarPanel'
  * aria-expanded and aria-controls are derived and override props.
  */
 export interface SidebarTriggerProps extends ComponentPropsWithoutRef<'button'> {
+  /** Accessible name. Defaults to `"Toggle sidebar"`. */
   label?: string
 }
 

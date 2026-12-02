@@ -154,6 +154,22 @@
 - **Date**: 2026-12-02
 - **Status**: active
 
+### AD-020
+- **Decision**: `cn` passa a ser só `clsx`; `tailwind-merge` sai das dependências.
+- **Reason**: Pelo AD-001/AD-011 os componentes só usam classes `sv-*`, que o `tailwind-merge` não reconhece; ele nunca resolvia conflito e pesava ~26 KB min em todo import com `cn` (`Button`: 27.900 B → 1.681 B min).
+- **Trade-off**: Utilitários Tailwind conflitantes passados em `className` não são mais deduplicados.
+- **Scope**: `src/lib/utils.ts`, `package.json`.
+- **Date**: 2026-12-02
+- **Status**: active
+
+### AD-021
+- **Decision**: `style.css` continua sendo a fonte única; `scripts/css-layers.mjs` corta-o em fatias contíguas por cabeçalho de seção e o build publica `dist/css/<camada>.css` (`base`, `content`, `forms`, `controls`, `overlays`, `data`, `app-shell`, `toast`, `motion`). `tests/css-layers.test.ts` garante que a concatenação é idêntica a `style.css`.
+- **Reason**: Permitir importar menos CSS sem duplicar regras nem mudar a cascata.
+- **Trade-off**: Fatias são por posição no arquivo, não por componente; mover uma seção em `style.css` muda a camada onde ela cai. Regras de alvo de toque ficam em `controls`.
+- **Scope**: `scripts/css-layers.mjs`, `scripts/copy-css.mjs`, `package.json#exports`.
+- **Date**: 2026-12-02
+- **Status**: active
+
 ## Handoff
 
 - **Rodadas 1–3** (`form-and-data-primitives`, `still-void-gaps-round-2`, `still-void-gaps-round-3`): ✅ todas concluídas, mergeadas em `main` (PR #10, #12, #13) e **publicadas no npm** (`3.0.0` → `3.0.1` via PRs de `chore: version packages`, última delas PR #14, já mergeada). Sem trabalho pendente dessas rodadas.

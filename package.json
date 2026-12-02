@@ -58,6 +58,15 @@
     "./style.css": "./dist/style.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./shadcn-overrides.css": "./dist/shadcn-overrides.css",
+    "./css/base.css": "./dist/css/base.css",
+    "./css/content.css": "./dist/css/content.css",
+    "./css/forms.css": "./dist/css/forms.css",
+    "./css/controls.css": "./dist/css/controls.css",
+    "./css/overlays.css": "./dist/css/overlays.css",
+    "./css/data.css": "./dist/css/data.css",
+    "./css/app-shell.css": "./dist/css/app-shell.css",
+    "./css/toast.css": "./dist/css/toast.css",
+    "./css/motion.css": "./dist/css/motion.css",
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -82,7 +91,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "lint:package": "publint --strict && attw --pack . --exclude-entrypoints theme.css style.css tailwind.css shadcn-overrides.css",
+    "lint:package": "publint --strict && attw --pack . --exclude-entrypoints theme.css style.css tailwind.css shadcn-overrides.css css/base.css css/content.css css/forms.css css/controls.css css/overlays.css css/data.css css/app-shell.css css/toast.css css/motion.css",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run build && changeset publish",
@@ -110,11 +119,12 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^4.1.10",
     "autoprefixer": "^10.5.4",
-    "esbuild": "^0.27.7",
+    "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.26",
     "publint": "^0.3.22",
@@ -137,7 +147,11 @@
     "@radix-ui/react-tabs": "^1.1.21",
     "@radix-ui/react-toast": "^1.2.23",
     "@radix-ui/react-tooltip": "^1.2.16",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.6.0"
+    "clsx": "^2.1.1"
+  },
+  "overrides": {
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "^14.0.6"
+    }
   }
 }

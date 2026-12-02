@@ -657,6 +657,24 @@ body.sv-body {
   font-style: italic;
 }
 
+/* ---------- Link ---------- */
+/* Inline text link outside Prose (TextLink): accent ink, underline on hover.
+   Touch sizing lives with the other targets (Touch targets section). */
+.sv-link {
+  color: var(--sv-accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--sv-accent-ink) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--sv-duration-fast) var(--sv-ease-hover);
+}
+.sv-link:hover {
+  text-decoration-color: currentColor;
+}
+.sv-link:focus-visible {
+  outline: 2px solid var(--sv-accent-ink);
+  outline-offset: 2px;
+}
+
 /* ---------- Forms ---------- */
 /* Single source of truth for the field frame. Input, Textarea, NativeSelect
    and FileInput all render .sv-field, so border, radius, surface, typography
@@ -733,6 +751,46 @@ body.sv-body {
   color: var(--sv-text);
   font: inherit;
   cursor: pointer;
+}
+
+/* Select trigger: a <button> sharing the .sv-field frame. Buttons centre
+   their text by default; a field reads from the start, with the chevron
+   pushed to the end and a long value truncated instead of wrapping. */
+.sv-field--trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sv-space-2);
+  text-align: start;
+  cursor: pointer;
+}
+.sv-field--trigger > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Field: label + control + description + error, stacked. */
+.sv-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sv-space-2);
+  min-width: 0;
+}
+.sv-form-field > .sv-field-message {
+  margin-top: 0;
+}
+.sv-label {
+  color: var(--sv-text);
+  font-family: var(--sv-font-body);
+  font-size: var(--sv-text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.sv-label__required {
+  margin-inline-start: var(--sv-space-1);
+  color: var(--sv-danger-ink);
 }
 
 /* Helper/error text sat under a field, associated via aria-describedby. */
@@ -1057,6 +1115,45 @@ body.sv-body {
   }
   .sv-toast__close {
     position: relative;
+  }
+}
+
+/* WCAG 2.5.8 (AA) baseline at every width and pointer: every target this
+   package draws is at least 24x24 CSS px, without changing the drawn icon or
+   text. Up to 3.5.1 the logo measured 22px tall and the icon-only close
+   buttons (Dialog, sidebar drawer, Toast) 16-24px. */
+.sv-logo,
+.sv-footer__link,
+.sv-link {
+  min-height: var(--sv-space-6);
+}
+.sv-footer__link,
+.sv-link {
+  display: inline-flex;
+  align-items: center;
+}
+.sv-dialog__close,
+.sv-toast__close {
+  min-width: var(--sv-space-6);
+  min-height: var(--sv-space-6);
+}
+
+/* Same touch widening as above for the text targets: the logo, footer links
+   and `.sv-link` reach 44px tall below 64rem or on a coarse pointer. */
+@media (width < 64rem), (pointer: coarse) {
+  .sv-logo,
+  .sv-footer__link,
+  .sv-link {
+    min-height: calc(var(--sv-space-10) + var(--sv-space-1));
+  }
+}
+
+/* iOS Safari zooms the page when a focused field's font is below 16px, and
+   --sv-text-base is 15px. Same narrow-or-touch scope as the other touch
+   rules: fields render at 16px or more. */
+@media (width < 64rem), (pointer: coarse) {
+  .sv-field {
+    font-size: max(1rem, var(--sv-text-base));
   }
 }
 
@@ -1862,6 +1959,44 @@ body.sv-body {
 }
 .sv-chart__bar {
   shape-rendering: crispEdges;
+}
+/* Point markers (ChartLine markers): filled with the series color, ringed in
+   the page background so overlapping series stay distinguishable. */
+.sv-chart__marker {
+  stroke: var(--sv-bg);
+  stroke-width: 2;
+}
+/* Legend: an HTML list next to the SVG (not inside it), so it wraps, reads as
+   a list to assistive tech and uses the body font. */
+.sv-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sv-space-2) var(--sv-space-4);
+  margin: var(--sv-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sv-text-2);
+  font-family: var(--sv-font-body);
+  font-size: var(--sv-text-xs);
+}
+.sv-chart-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
+.sv-chart-legend__swatch {
+  flex-shrink: 0;
+  width: var(--sv-space-4);
+  height: 0;
+  border-top: 2px solid var(--sv-series-color, var(--sv-text-2));
+}
+.sv-chart-legend__swatch--dashed {
+  border-top-style: dashed;
+}
+.sv-chart-legend__swatch--bar {
+  height: var(--sv-space-2);
+  border-top: none;
+  background: var(--sv-series-color, var(--sv-text-2));
 }
 
 /* ---------- App Sidebar ---------- */

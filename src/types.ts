@@ -1,3 +1,4 @@
+import type { AriaAttributes, ElementType, ReactNode } from 'react';
 import type { AccentName } from './tokens/colors';
 import type { CategoryName } from './tokens/categories';
 
@@ -26,3 +27,20 @@ export interface NavItem {
   href: string;
   active?: boolean;
 }
+
+/** Props every link the library renders passes to `linkAs`. */
+export interface LinkComponentProps {
+  href: string;
+  className?: string;
+  children?: ReactNode;
+  'aria-current'?: AriaAttributes['aria-current'];
+}
+
+/**
+ * The element or component a library link renders as. Defaults to `'a'`; pass
+ * your router's link (`next/link`'s `Link`, react-router's `Link`…) to get
+ * client-side navigation and prefetch without re-implementing the component.
+ * A component reference — not a function prop — so it works from a Server
+ * Component too.
+ */
+export type LinkComponent = ElementType<LinkComponentProps>;

@@ -99,6 +99,37 @@ import { CopyButton } from '@still-void/ui/react/client';
 Syntax highlighting is bring-your-own (by design — the prototype tokenizer was demo-only):
 render with Shiki on the server and pass the markup via `rendered`.
 
+### Per-layer CSS (optional)
+
+`style.css` stays the recommended import. If an app doesn't use the sidebar, toasts or charts, it can import only the layers it needs instead. Each file is a contiguous slice of `style.css` (cut at its section headers, so the grouping follows the file, not a strict component taxonomy); together, in this order, they are byte-identical to it:
+
+```ts
+import '@still-void/ui/theme.css';        // always first
+import '@still-void/ui/css/base.css';     // always (body, typography, signature)
+import '@still-void/ui/css/content.css';  // Header, Logo, Footer, PostCard, Hero, CodeBlock, Callout, TOC, Prose…
+import '@still-void/ui/css/forms.css';    // TextLink, .sv-field/Field/Select/Checkbox…, Table
+import '@still-void/ui/css/controls.css'; // Button, touch-target rules, Card, Alert, Badge, Icon
+import '@still-void/ui/css/overlays.css'; // Dialog, BottomSheet, Popover, Tooltip, menus, Tabs
+import '@still-void/ui/css/data.css';     // Separator, Progress, Pagination, Chart
+import '@still-void/ui/css/app-shell.css';// App Sidebar / AppShell
+import '@still-void/ui/css/toast.css';    // Toast
+import '@still-void/ui/css/motion.css';   // always last (prefers-reduced-motion)
+```
+
+Keep the order: later layers rely on earlier ones (cascade order), and `controls.css` carries the minimum touch-target sizes for logo, footer and text links, so don't drop it.
+
+### Router links
+
+Components that render links accept `linkAs` (`Logo`, `Header`, `Footer`, `PostCard`, `FeaturedPostCard`), and `Button`, `Badge` and `TextLink` accept `asChild`:
+
+```tsx
+import Link from 'next/link';
+<Header linkAs={Link} items={items} />
+<Button asChild variant="primary"><Link href="/novo">Novo post</Link></Button>
+```
+
+`Button`'s default `variant` is `default`, the neutral surface button. Use `variant="primary"` (alias of `accent`) for the one filled call to action of a view.
+
 ## Recipes and behaviors
 
 Recipes are pure class-name builders (server-safe, exported from `@still-void/ui/react`);

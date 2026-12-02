@@ -10,12 +10,14 @@ export * from './components/Article';
 export * from './components/ThemeScript';
 
 // Server-safe shadcn/ui components (no hooks, no state, no browser APIs)
-export { Button, type ButtonProps } from '../components/ui/button';
+export { Button, type ButtonProps, type ButtonVariant } from '../components/ui/button';
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 export { Alert, AlertTitle, AlertDescription } from '../components/ui/alert';
 export { Badge, type BadgeProps } from '../components/ui/badge';
 export { Icon, type IconProps, type IconName } from '../components/ui/icon';
 export { Input, type InputProps } from '../components/ui/input';
+export { Field, type FieldProps } from '../components/ui/field';
+export { TextLink, type TextLinkProps } from '../components/ui/text-link';
 export { Textarea, type TextareaProps } from '../components/ui/textarea';
 export { NativeSelect, type NativeSelectProps } from '../components/ui/native-select';
 export { FileInput, type FileInputProps } from '../components/ui/file-input';
@@ -52,6 +54,9 @@ export {
   ChartBar,
   type ChartBarProps,
   type ChartBarDatum,
+  ChartLegend,
+  type ChartLegendProps,
+  type ChartLegendItem,
 } from '../components/ui/chart';
 export {
   RadioGroup,
@@ -79,7 +84,7 @@ export {
 } from '../components/ui/table';
 
 // Re-export data contracts and recipe types consumers need for props.
-export type { PostSummary, TocItem, NavItem } from '../types';
+export type { PostSummary, TocItem, NavItem, LinkComponent, LinkComponentProps } from '../types';
 
 // Design tokens — pure data, server-safe.
 export * from '../tokens/colors';

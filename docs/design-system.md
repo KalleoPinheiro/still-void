@@ -91,13 +91,12 @@ component:
   `th`, `td`, `caption`) — the class map behind the `Table` family, for a raw `<table>`
 - `recipes/cx` — `cx(...)`, the internal class-join helper (exported for consumer use too). It only
   concatenates and drops falsy values, on purpose: the `sv-*` classes it joins are never Tailwind
-  utilities, so there is never a utility conflict to resolve. This is deliberately *not* the same
-  helper as the shadcn-derived family's own `cn()` (`src/lib/utils.ts`, `clsx` + `tailwind-merge`):
-  those components can still be composed with a *consumer's own* Tailwind utility `className`
-  override (`@still-void/ui/tailwind.css` exists for exactly that), and `cn()`'s conflict
-  resolution is what makes that override actually win instead of colliding. `cx()` is for `sv-*`
-  class composition; `cn()` is for the shadcn layer's Tailwind interop. Neither should replace the
-  other.
+  utilities, so there is never a utility conflict to resolve. The shadcn-derived family uses
+  `cn()` (`src/lib/utils.ts`, internal), which is plain `clsx` — it additionally accepts arrays
+  and `{ class: condition }` objects. Up to 3.5.1 `cn()` also ran `tailwind-merge`; it was
+  dropped in 3.6 because it never had anything to merge: component classes are `sv-*`, so a
+  consumer's Tailwind `className` override (`@still-void/ui/tailwind.css`) is passed through as
+  written and wins by the cascade, exactly as before.
 
 ## Component catalog
 

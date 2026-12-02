@@ -134,17 +134,57 @@ export interface ChartLineProps {
   /** A `var(--sv-*-ink)` series token, or any valid CSS color. */
   color: string
   className?: string
+  /** Line width in px. Defaults to 2. */
+  strokeWidth?: number
+  /**
+   * Dash pattern, so a series can be told apart without relying on color
+   * (WCAG 1.4.1): `"dashed"` (6 4), `"dotted"` (1 4), or any SVG
+   * `stroke-dasharray` value. Solid when omitted.
+   */
+  dash?: "dashed" | "dotted" | (string & {})
+  /** Draw a point marker on every point. `true` uses a 3px radius; pass a number for another radius. */
+  markers?: boolean | number
+  /** Series name: rendered as an SVG `<title>` on the series group, for pointer hover and assistive tech. */
+  label?: string
 }
 
-const ChartLine = ({ points, color, className }: ChartLineProps) => (
-  <polyline
-    points={points.map(({ x, y }) => `${x},${y}`).join(" ")}
-    fill="none"
-    stroke={color}
-    strokeWidth={2}
-    className={cn("sv-chart__line", className)}
-  />
-)
+const DASH_PRESETS: Record<string, string> = { dashed: "6 4", dotted: "1 4" }
+
+const ChartLine = ({
+  points,
+  color,
+  className,
+  strokeWidth = 2,
+  dash,
+  markers = false,
+  label,
+}: ChartLineProps) => {
+  const line = (
+    <polyline
+      points={points.map(({ x, y }) => `${x},${y}`).join(" ")}
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeDasharray={dash === undefined ? undefined : (DASH_PRESETS[dash] ?? dash)}
+      className={cn("sv-chart__line", className)}
+    />
+  )
+  // Without markers or a label the output is the bare <polyline> it always
+  // was — consumers styling `polyline.sv-chart__line` see no new wrapper.
+  if (markers === false && label === undefined) return line
+  const radius = typeof markers === "number" ? markers : 3
+  return (
+    <g className="sv-chart__series">
+      {label !== undefined ? <title>{label}</title> : null}
+      {line}
+      {markers !== false
+        ? points.map(({ x, y }) => (
+            <circle key={`${x},${y}`} cx={x} cy={y} r={radius} fill={color} className="sv-chart__marker" />
+          ))
+        : null}
+    </g>
+  )
+}
 ChartLine.displayName = "ChartLine"
 
 export interface ChartBarDatum {
@@ -178,4 +218,43 @@ const ChartBar = ({ bars, color, className }: ChartBarProps) => (
 )
 ChartBar.displayName = "ChartBar"
 
-export { ChartContainer, ChartGrid, ChartAxis, ChartLine, ChartBar }
+export interface ChartLegendItem {
+  label: React.ReactNode
+  /** Same color passed to the series' `ChartLine`/`ChartBar`. */
+  color: string
+  /** Swatch shape: a line (default) or a filled block for bar series. */
+  kind?: "line" | "bar"
+  /** Draw the line swatch dashed, matching a `ChartLine dash`. */
+  dashed?: boolean
+}
+
+export interface ChartLegendProps extends Omit<React.HTMLAttributes<HTMLUListElement>, "children"> {
+  items: ChartLegendItem[]
+}
+
+/**
+ * Series legend, rendered as an HTML list beside the `<svg>` (not inside it):
+ * it wraps, uses the body font and reads as a list to assistive tech. The
+ * swatch is decorative; the label carries the meaning.
+ */
+const ChartLegend = ({ items, className, ...props }: ChartLegendProps) => (
+  <ul className={cn("sv-chart-legend", className)} {...props}>
+    {items.map((item, index) => (
+      <li key={index} className="sv-chart-legend__item">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "sv-chart-legend__swatch",
+            item.kind === "bar" && "sv-chart-legend__swatch--bar",
+            item.dashed && "sv-chart-legend__swatch--dashed",
+          )}
+          style={{ "--sv-series-color": item.color } as React.CSSProperties}
+        />
+        {item.label}
+      </li>
+    ))}
+  </ul>
+)
+ChartLegend.displayName = "ChartLegend"
+
+export { ChartContainer, ChartGrid, ChartAxis, ChartLine, ChartBar, ChartLegend }

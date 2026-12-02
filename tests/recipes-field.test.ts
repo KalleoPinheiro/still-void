@@ -20,8 +20,11 @@ describe('field()', () => {
 });
 
 describe('fieldClasses', () => {
-  test('exposes exactly the choice and screen-reader helper classes', () => {
-    expect(Object.keys(fieldClasses).sort()).toEqual(['choice', 'srOnly']);
+  test('exposes exactly the choice, screen-reader and Field group/label helper classes', () => {
+    expect(Object.keys(fieldClasses).sort()).toEqual(['choice', 'group', 'label', 'labelRequired', 'srOnly']);
+    expect(fieldClasses.group).toBe('sv-form-field');
+    expect(fieldClasses.label).toBe('sv-label');
+    expect(fieldClasses.labelRequired).toBe('sv-label__required');
     expect(fieldClasses.choice).toBe('sv-choice');
     expect(fieldClasses.srOnly).toBe('sv-sr-only');
   });
