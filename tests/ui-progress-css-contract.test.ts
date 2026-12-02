@@ -65,4 +65,12 @@ describe('Progress CSS contract (R4-04 AC6)', () => {
     const section_ = stripComments(section(css, 'Progress'));
     expect(section_).not.toMatch(/box-shadow\s*:\s*(?!none)/);
   });
+
+  test('the fill animates transform, not width', () => {
+    expect(decl('.sv-progress__indicator', 'transition')).toBe(
+      'transform var(--sv-duration-fast) var(--sv-ease-hover)',
+    );
+    expect(decl('.sv-progress__indicator', 'transform-origin')).toBe('0 50%');
+    expect(decl('.sv-progress__indicator', 'width')).toBe('100%');
+  });
 });
