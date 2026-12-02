@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { useSyncExternalStore } from 'react';
+
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest';
 import { useMediaQuery, createMediaQuery } from '../src/react/client/index';
@@ -33,7 +33,7 @@ describe('useMediaQuery', () => {
       }),
     };
 
-    vi.stubGlobal('matchMedia', (query: string) => mockMediaQueryList);
+    vi.stubGlobal('matchMedia', (_query: string) => mockMediaQueryList);
   });
 
   afterEach(() => {

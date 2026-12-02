@@ -50,7 +50,7 @@ export const AllIcons: Story = {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {(['sm', 'md', 'lg'] as const).map((size) => (
         <div key={size}>
-          <p style={{ marginBottom: '0.5rem', fontSize: '0.8125rem', color: 'var(--sv-text-2)' }}>
+          <p style={{ marginBottom: '0.5rem', fontSize: 'var(--sv-text-sm)', color: 'var(--sv-text-2)' }}>
             size=&quot;{size}&quot;
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', color: 'var(--sv-text)' }}>

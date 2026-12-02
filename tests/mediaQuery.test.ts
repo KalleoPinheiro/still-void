@@ -30,7 +30,7 @@ describe('createMediaQuery', () => {
       }),
     };
 
-    vi.stubGlobal('matchMedia', (query: string) => mockMediaQueryList);
+    vi.stubGlobal('matchMedia', (_query: string) => mockMediaQueryList);
   });
 
   afterEach(() => {

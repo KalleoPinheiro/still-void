@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import {
   SidebarProvider,
@@ -21,7 +21,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
   describe('SidebarPanel', () => {
     // AC-9: SidebarPanel renders and accepts children
     it('should render with children', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={true}>
           <SidebarPanel>
             <div data-testid="panel-content">Panel Content</div>
@@ -45,7 +45,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
 
     // AC-9: Panel can accept title prop
     it('should accept title prop (for Dialog title)', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={true}>
           <SidebarPanel title="Custom Title">
             <div>Content</div>
@@ -60,7 +60,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
 
     // AC-9: Panel renders content (in body wrapper or Dialog Content)
     it('should render content inside panel', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={true}>
           <SidebarPanel>
             <div data-testid="panel-content">Content</div>
@@ -92,7 +92,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
 
     // AC-7: Trigger toggles open state
     it('should toggle open on click', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={false}>
           <SidebarTrigger data-testid="trigger" />
           <SidebarPanel>Content</SidebarPanel>
@@ -111,7 +111,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
 
     // AC-7: aria-expanded reflects open state
     it('should expose aria-expanded reflecting open state', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={true}>
           <SidebarTrigger data-testid="trigger" />
           <SidebarPanel>Content</SidebarPanel>
@@ -167,7 +167,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
 
     // AC-8: Trigger without children renders Icon menu
     it('should render Icon menu when no children provided', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={false}>
           <SidebarTrigger data-testid="trigger" />
           <SidebarPanel>Content</SidebarPanel>
@@ -222,7 +222,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
 
     // Edge case: SidebarTrigger without panel doesn't throw
     it('should render and toggle without error even without panel mounted', () => {
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={false}>
           <SidebarTrigger data-testid="trigger" />
           {/* No SidebarPanel */}
@@ -299,7 +299,7 @@ describe('SidebarPanel and SidebarTrigger', () => {
         return <div data-testid="panel-id">{panelId}</div>
       }
 
-      const { container } = render(
+      render(
         <SidebarProvider defaultOpen={false}>
           <SidebarTrigger data-testid="trigger" />
           <TestComponent />

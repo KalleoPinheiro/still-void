@@ -38,19 +38,25 @@ the toolbar above (Theme / Accent) to preview every story in each combination.
 - **`@still-void/ui/react`** — server-safe. No hooks, no browser APIs. Renders inside a Next.js
   Server Component.
 - **`@still-void/ui/react/client`** — `'use client'` bundle for anything interactive
-  (`ThemeProvider`, `ThemeToggle`, `CopyButton`, `TableOfContents`, `ReadingProgress`).
+  (`ThemeProvider`, `ThemeToggle`, `CopyButton`, `TableOfContents`, `ReadingProgress`, the
+  Radix-based overlays, `SidebarProvider`, `Toast`…). It is tree-shaken per module, so
+  importing one component doesn't pull the others.
 
 Interactive behavior is always composed into a server component via a slot prop
 (`actions`, `eyebrow`, `visual`) rather than making the whole component a Client Component.
 
-## Non-React consumers
+## Recipes (class names without the component)
 
-Every component also has a framework-agnostic recipe — a pure function returning the same
-class names, exported from `@still-void/ui` (no `/react` entry):
+Every component's classes also come from a recipe — a pure function returning the same
+`sv-*` class names the component renders. Recipes are exported from the server entry
+(`@still-void/ui/react`; there is no bare `@still-void/ui` entry since `2.0`), so you can
+style your own element — e.g. a router link — exactly like the component:
 
 ```ts
 import { postCard, postCardClasses } from '@still-void/ui/react';
 ```
 
-See [playground/index.html](https://github.com/still-void/ui/blob/main/playground/index.html)
-in the repo for the same catalog rendered with zero framework code.
+The package is React-first: the framework-agnostic `1.x` line (and its HTML playground) was
+retired in `2.0` — see `docs/migration-v1-to-v2.md`. Outside React, `theme.css` +
+`style.css` and the `sv-*` classes still work in plain HTML, but there is no supported
+non-React entry point.

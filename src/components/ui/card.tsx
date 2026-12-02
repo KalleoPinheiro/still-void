@@ -47,6 +47,7 @@ const CardTitle = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
+  // eslint-disable-next-line jsx-a11y/heading-has-content -- content arrives as children via props
   <h2 ref={ref} className={cn("sv-card__title", className)} {...props} />
 ))
 CardTitle.displayName = "CardTitle"

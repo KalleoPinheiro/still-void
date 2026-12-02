@@ -28,6 +28,13 @@
   "engines": {
     "node": ">=18"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22",
+      "onFail": "warn"
+    }
+  },
   "packageManager": "npm@10.9.7",
   "type": "module",
   "sideEffects": [
@@ -91,6 +98,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
     "lint:package": "publint --strict && attw --pack . --exclude-entrypoints theme.css style.css tailwind.css shadcn-overrides.css css/base.css css/content.css css/forms.css css/controls.css css/overlays.css css/data.css css/app-shell.css css/toast.css css/motion.css",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
@@ -113,6 +121,7 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.31.1",
+    "@eslint/js": "^9.39.5",
     "@storybook/addon-a11y": "^10.5.2",
     "@storybook/addon-docs": "^10.5.2",
     "@storybook/react-vite": "^10.5.2",
@@ -125,6 +134,10 @@
     "@vitest/coverage-v8": "^4.1.10",
     "autoprefixer": "^10.5.4",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.26",
     "publint": "^0.3.22",
@@ -135,6 +148,7 @@
     "tailwindcss": "^4.3.3",
     "tsup": "^8.3.5",
     "typescript": "^5",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.10"
   },
   "dependencies": {

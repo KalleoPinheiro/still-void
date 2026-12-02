@@ -61,7 +61,7 @@ export function createMediaQuery(query: string): MediaQueryController {
       mql.addEventListener('change', handleChange);
     } else if (mql.addListener) {
       // Fallback for older browsers (addListener is deprecated, not implemented in modern jsdom)
-      mql.addListener(handleChange as any);
+      mql.addListener(handleChange as Parameters<MediaQueryList['addListener']>[0]);
     }
   };
 
@@ -73,7 +73,7 @@ export function createMediaQuery(query: string): MediaQueryController {
       mql.removeEventListener('change', handleChange);
     } else if (mql.removeListener) {
       // Fallback for older browsers (removeListener is deprecated, not implemented in modern jsdom)
-      mql.removeListener(handleChange as any);
+      mql.removeListener(handleChange as Parameters<MediaQueryList['removeListener']>[0]);
     }
   };
 

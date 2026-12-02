@@ -148,7 +148,7 @@ function StackingContent() {
       <Button onClick={handleStack} variant="secondary">
         Add Toast (max 3 shown, FIFO)
       </Button>
-      <p style={{ fontSize: '0.875rem', color: 'var(--sv-text-2)' }}>
+      <p style={{ fontSize: 'var(--sv-text-sm)', color: 'var(--sv-text-2)' }}>
         Toasts shown: {toasts.length} / 3 (oldest is removed when exceeding limit)
       </p>
     </div>

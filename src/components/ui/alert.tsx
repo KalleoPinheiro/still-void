@@ -62,6 +62,7 @@ const AlertTitle = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
+  // eslint-disable-next-line jsx-a11y/heading-has-content -- content arrives as children via props
   <h5 ref={ref} className={cn("sv-alert__title", className)} {...props} />
 ))
 AlertTitle.displayName = "AlertTitle"

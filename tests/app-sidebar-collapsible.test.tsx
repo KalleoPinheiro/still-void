@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { type ReactNode } from 'react'
+
 import { describe, it, expect, vi } from 'vitest'
 import {
   SidebarProvider,
@@ -27,7 +27,7 @@ describe('Sidebar collapsible modes', () => {
     })
 
     it('should render trigger in icon mode', () => {
-      const { container } = render(
+      render(
         <SidebarProvider collapsible="icon" defaultOpen={false}>
           <SidebarTrigger data-testid="trigger" />
           <SidebarPanel>Content</SidebarPanel>

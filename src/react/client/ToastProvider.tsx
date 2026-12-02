@@ -179,7 +179,7 @@ export function ToastProvider({
         dismiss(toRemove.id);
       }
     }
-  }, [allToasts.length, validatedMax, dismiss]);
+  }, [allToasts, validatedMax, dismiss]);
 
   const value: ToastContextValue = {
     toast,

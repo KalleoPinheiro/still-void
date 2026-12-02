@@ -15,7 +15,7 @@ export const Default: Story = {
     eyebrow: 'design system',
     title: 'Still Void — calm engineering, sharp accents',
     description:
-      'Framework-agnostic tokens, recipes and behaviors, with first-class Server Component support.',
+      'Tokens, recipes and React components for Next.js, with first-class Server Component support.',
   },
 };
 

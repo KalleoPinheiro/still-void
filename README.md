@@ -31,6 +31,11 @@ npm install @still-void/ui
 
 `react` and `react-dom` (>=18) are required peer dependencies.
 
+**Node.js:** the published `dist` is plain ES2020 JS and CSS, so `engines.node` stays `>=18` for
+consumers. Developing this repo (tests, Storybook, build) needs **Node 22+** — the version in
+`.nvmrc` and the only one CI runs, because vitest 4's toolchain doesn't run on Node 18/20.
+`devEngines` in `package.json` warns when you run npm here on an older Node.
+
 ## Usage — Next.js (App Router, Server Components)
 
 ```tsx
