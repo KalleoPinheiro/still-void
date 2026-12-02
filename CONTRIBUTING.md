@@ -118,11 +118,12 @@ The automation depends on:
 
 | What | Where |
 | --- | --- |
-| Trusted publisher for `@still-void/ui`: GitHub Actions, repo `KalleoPinheiro/still-void`, workflow `release.yml`, no environment. Enable **Allow npm publish** if the Release workflow should go live without a manual stage approval. | npmjs.com → package settings → Trusted Publisher |
+| Trusted publisher for stable releases: GitHub Actions, repo `KalleoPinheiro/still-void`, workflow `release.yml`, no environment, **Allow npm publish** enabled. | npmjs.com → package settings → Trusted Publisher |
+| Trusted publisher for snapshots/canaries: same repo, workflow `snapshot.yml`, no environment, **Allow npm publish** enabled (new connections default to stage-only). A package may have up to 10 publishers; each workflow needs its own. | npmjs.com → package settings → Trusted Publisher → Add trusted publisher |
 | *Allow GitHub Actions to create and approve pull requests* | Settings → Actions → General → Workflow permissions |
 | Pages source: **GitHub Actions** | Settings → Pages |
 
-Releases on `main` authenticate with OIDC (`id-token: write` in `release.yml`) and do
-not use `NPM_TOKEN`. The **Snapshot** (canary) workflow still needs a granular
-`NPM_TOKEN` with publish (or stage) access until it is moved to trusted publishing
-too.
+Releases (`release.yml`) and snapshots (`snapshot.yml`) authenticate with OIDC
+(`id-token: write`) and do not use `NPM_TOKEN`. npm authorizes the *calling*
+workflow filename, so a reusable workflow would still need a publisher for the
+caller, not the called file.
