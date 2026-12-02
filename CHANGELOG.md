@@ -1,5 +1,11 @@
 # @still-void/ui
 
+## 3.6.1
+
+### Patch Changes
+
+- [#42](https://github.com/KalleoPinheiro/still-void/pull/42) [`3a22072`](https://github.com/KalleoPinheiro/still-void/commit/3a22072c7db259ece38df5dc2d129789be51c523) Thanks [@KalleoPinheiro](https://github.com/KalleoPinheiro)! - `Progress` anima o preenchimento com `transform: scaleX` em vez de `width`, evitado o recálculo de layout a cada tick. Com `prefers-reduced-motion: reduce`, a transição continua desligada (já era o caso no CSS).
+
 ## 3.6.0
 
 ### Minor Changes
