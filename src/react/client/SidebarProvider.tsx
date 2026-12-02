@@ -7,6 +7,7 @@ import {
   useState,
   useCallback,
   useRef,
+  useSyncExternalStore,
   type ReactNode,
   type ComponentPropsWithoutRef,
   type Ref,
@@ -44,6 +45,25 @@ function composeRefs<T>(...refs: (Ref<T> | null | undefined)[]) {
 }
 
 export type SidebarCollapsible = 'offcanvas' | 'icon' | 'none'
+
+/** Default breakpoint (px): desktop at `min-width: 1024px` (= 64rem). */
+const DEFAULT_BREAKPOINT = 1024
+
+const noopSubscribe = () => () => {}
+
+/**
+ * `false` on the server and during the hydration render, `true` afterwards —
+ * and `true` straight away for a provider that mounts on the client without
+ * hydrating (client-side navigation). Lets the first render match the server
+ * HTML exactly, then switch to the viewport-driven branch.
+ */
+function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  )
+}
 
 export interface SidebarContextValue {
   open: boolean
@@ -100,13 +120,21 @@ export function SidebarProvider({
       Number.isNaN(breakpointProp) ||
       !Number.isFinite(breakpointProp)
     ) {
-      return 1024
+      return DEFAULT_BREAKPOINT
     }
     return breakpointProp
   })()
 
-  // Read breakpoint: desktop when viewport >= breakpoint
-  const isMobile = !useMediaQuery(`(min-width: ${breakpoint}px)`)
+  // CSS-first first paint. The server cannot know the viewport, so the server
+  // render (and the hydration render that must match it) always emits the
+  // in-flow desktop <aside>, and a media query in style.css hides it below the
+  // breakpoint until JS takes over. Up to 3.5.1 this assumed *mobile* instead
+  // (useMediaQuery's server snapshot), so every desktop page painted without
+  // the sidebar and the content jumped sideways after hydration (CLS).
+  // After hydration the real media query decides, exactly as before.
+  const hydrated = useHydrated()
+  const matchesDesktop = useMediaQuery(`(min-width: ${breakpoint}px)`)
+  const isMobile = hydrated ? !matchesDesktop : false
 
   // Determine if controlled or uncontrolled
   const isControlled = controlledOpen !== undefined
@@ -153,11 +181,30 @@ export function SidebarProvider({
         className="sv-app-shell"
         data-state={open ? 'open' : 'closed'}
         data-collapsible={collapsibleProp}
-        data-mobile={isMobile}
+        // Absent until hydrated: `.sv-app-shell:not([data-mobile])` is the
+        // pre-hydration state the CSS media query handles.
+        data-mobile={hydrated ? isMobile : undefined}
+        data-breakpoint={breakpoint === DEFAULT_BREAKPOINT ? undefined : breakpoint}
       >
+        {!hydrated && breakpoint !== DEFAULT_BREAKPOINT ? (
+          <SidebarBreakpointStyle breakpoint={breakpoint} />
+        ) : null}
         {children}
       </div>
     </SidebarContext.Provider>
+  )
+}
+
+/**
+ * style.css hides the pre-hydration <aside> below the default 1024px. A custom
+ * `breakpoint` cannot reach a static media query, so the provider emits the
+ * same rule for its own value, scoped by `data-breakpoint`. Rendered only
+ * until hydration; identical output on server and client, so no mismatch.
+ */
+function SidebarBreakpointStyle({ breakpoint }: { breakpoint: number }) {
+  const scope = `.sv-app-shell[data-breakpoint="${breakpoint}"]:not([data-mobile]):not([data-collapsible='none'])`
+  return (
+    <style>{`@media (width < ${breakpoint}px){${scope} .sv-app-sidebar{display:none}}`}</style>
   )
 }
 

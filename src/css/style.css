@@ -1891,6 +1891,20 @@ body.sv-body {
   border-right: 1px solid var(--sv-border);
 }
 
+/* CSS-first first paint (SSR). Before hydration SidebarProvider omits
+   `data-mobile` and SidebarPanel renders the in-flow <aside>, so desktop
+   paints with the sidebar already in place (no layout shift). Below the
+   default breakpoint (1024px, SidebarProvider's default) this hides that
+   <aside> until JS mounts the drawer instead. A custom `breakpoint` prop gets
+   the equivalent rule from the provider itself (scoped by `data-breakpoint`).
+   `collapsible="none"` stays in flow at every width, as after hydration. */
+@media (width < 1024px) {
+  .sv-app-shell:not([data-mobile]):not([data-breakpoint]):not([data-collapsible='none'])
+    .sv-app-sidebar {
+    display: none;
+  }
+}
+
 .sv-app-sidebar__drawer {
   position: fixed;
   inset: 0;
