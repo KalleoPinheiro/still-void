@@ -2,6 +2,7 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { cn } from "../../lib/utils"
 import { Icon } from "./icon"
+import { useRestoreFocus } from "./restore-focus"
 
 const Dialog = DialogPrimitive.Root
 
@@ -43,7 +44,8 @@ export interface DialogContentProps
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, showCloseButton = true, closeLabel: closeLabelProp, ...props }, ref) => {
+>(({ className, children, showCloseButton = true, closeLabel: closeLabelProp, onCloseAutoFocus, ...props }, ref) => {
+  const restoreFocus = useRestoreFocus(onCloseAutoFocus)
   // A blank string is not "no label" — `?? '...'` only catches `undefined`,
   // so `closeLabel=""` would otherwise render an unnamed button. Treat blank
   // the same as omitted.
@@ -56,6 +58,7 @@ const DialogContent = React.forwardRef<
         ref={ref}
         className={cn("sv-dialog", className)}
         {...props}
+        onCloseAutoFocus={restoreFocus}
         // Spread after props, not before: aria-modal is a guarantee this
         // component makes (CLIENT-05), not a default a caller can override by
         // passing its own aria-modal. Radix renders role="dialog" but never

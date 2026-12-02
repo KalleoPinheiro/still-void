@@ -2,16 +2,24 @@ import * as React from "react"
 import { cn } from "../../lib/utils"
 import { Icon } from "./icon"
 
-export interface PaginationProps extends React.ComponentPropsWithoutRef<"nav"> {}
+export interface PaginationProps extends React.ComponentPropsWithoutRef<"nav"> {
+  /** Accessible name of the landmark. Defaults to `"pagination"`; pass a translation (e.g. `"Paginação"`). Blank counts as omitted. */
+  label?: string
+}
 
 /**
- * The root landmark. `aria-label="pagination"` is the one static string a
- * consumer cannot override — spread order matters here the same way
- * Dialog's `aria-modal` does — the label is what tells assistive tech
- * which `<nav>` this is among possibly several on the page.
+ * The root landmark. The label is what tells assistive tech which `<nav>`
+ * this is among possibly several on the page, so it is always set: `label`
+ * picks the text (default `"pagination"`), and a raw `aria-label` prop is
+ * still overridden — spread order matters here the same way Dialog's
+ * `aria-modal` does.
  */
-const Pagination = ({ className, ...props }: PaginationProps) => (
-  <nav {...props} aria-label="pagination" className={cn("sv-pagination", className)} />
+const Pagination = ({ className, label, ...props }: PaginationProps) => (
+  <nav
+    {...props}
+    aria-label={label && label.trim().length > 0 ? label : "pagination"}
+    className={cn("sv-pagination", className)}
+  />
 )
 Pagination.displayName = "Pagination"
 

@@ -1,6 +1,7 @@
 import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 import { cn } from "../../lib/utils"
+import { useRestoreFocus } from "./restore-focus"
 
 const AlertDialog = AlertDialogPrimitive.Root
 
@@ -23,20 +24,24 @@ AlertDialogOverlay.displayName = "AlertDialogOverlay"
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <AlertDialogPortal>
-    <AlertDialogOverlay />
-    <AlertDialogPrimitive.Content
-      ref={ref}
-      // Radix renders role="alertdialog" but never aria-modal, so assistive
-      // tech was told nothing about the content behind the panel being inert
-      // (same gap CLIENT-05 closed for Dialog).
-      aria-modal="true"
-      className={cn("sv-dialog", className)}
-      {...props}
-    />
-  </AlertDialogPortal>
-))
+>(({ className, onCloseAutoFocus, ...props }, ref) => {
+  const restoreFocus = useRestoreFocus(onCloseAutoFocus)
+  return (
+    <AlertDialogPortal>
+      <AlertDialogOverlay />
+      <AlertDialogPrimitive.Content
+        ref={ref}
+        // Radix renders role="alertdialog" but never aria-modal, so assistive
+        // tech was told nothing about the content behind the panel being inert
+        // (same gap CLIENT-05 closed for Dialog).
+        aria-modal="true"
+        className={cn("sv-dialog", className)}
+        {...props}
+        onCloseAutoFocus={restoreFocus}
+      />
+    </AlertDialogPortal>
+  )
+})
 AlertDialogContent.displayName = "AlertDialogContent"
 
 const AlertDialogHeader = ({

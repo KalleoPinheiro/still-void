@@ -8,15 +8,23 @@ export interface TableOfContentsProps extends ComponentPropsWithoutRef<'nav'> {
   items: TocItem[];
   /** IntersectionObserver rootMargin override. */
   rootMargin?: string;
+  /** Accessible name of the `<nav>`. Defaults to `"Table of contents"`. */
+  label?: string;
 }
 
 /** Article table of contents with scroll-spy active state. */
-export function TableOfContents({ items, rootMargin, className, ...rest }: TableOfContentsProps) {
+export function TableOfContents({
+  items,
+  rootMargin,
+  label = 'Table of contents',
+  className,
+  ...rest
+}: TableOfContentsProps) {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const activeId = useScrollSpy(ids, rootMargin);
 
   return (
-    <nav className={cx(tableOfContents(), className)} aria-label="Table of contents" {...rest}>
+    <nav className={cx(tableOfContents(), className)} aria-label={label} {...rest}>
       {items.map((item) => (
         <a
           key={item.id}

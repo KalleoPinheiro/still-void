@@ -1,6 +1,7 @@
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { cn } from "../../lib/utils"
+import { useRestoreFocus } from "./restore-focus"
 
 /** How far (px) the handle must be dragged down before releasing dismisses. */
 const DISMISS_DISTANCE = 96
@@ -69,9 +70,19 @@ const BottomSheetContent = React.forwardRef<
   BottomSheetContentProps
 >(
   (
-    { className, children, style, showCloseButton = true, closeLabel: closeLabelProp, draggable = true, ...props },
+    {
+      className,
+      children,
+      style,
+      showCloseButton = true,
+      closeLabel: closeLabelProp,
+      draggable = true,
+      onCloseAutoFocus,
+      ...props
+    },
     ref,
   ) => {
+    const restoreFocus = useRestoreFocus(onCloseAutoFocus)
     const { close } = React.useContext(BottomSheetContext)
     const closeLabel = closeLabelProp && closeLabelProp.trim().length > 0 ? closeLabelProp : "Cancel"
     const [offset, setOffset] = React.useState(0)
@@ -104,6 +115,7 @@ const BottomSheetContent = React.forwardRef<
           data-dragging={dragging ? "true" : undefined}
           style={{ ...style, ["--sv-sheet-drag" as string]: `${offset}px` }}
           {...props}
+          onCloseAutoFocus={restoreFocus}
           // A guarantee of this component, not a default a caller can override.
           aria-modal="true"
         >

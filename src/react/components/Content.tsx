@@ -17,7 +17,7 @@ import {
   skeletonLine,
 } from '../../recipes/content';
 import { resolveCategoryColor } from '../../tokens/categories';
-import type { PostSummary } from '../../types';
+import type { LinkComponent, PostSummary } from '../../types';
 
 /* All components in this file are Server Component safe. */
 
@@ -93,14 +93,18 @@ function PostMeta({ post }: { post: PostSummary }) {
 export interface PostCardProps extends ComponentPropsWithoutRef<'article'> {
   post: PostSummary;
   dense?: boolean;
+  /** Render the title link as your router's link component (e.g. `next/link`). Defaults to `<a>`. */
+  linkAs?: LinkComponent;
+  /** Replaces the default meta row (category pill, date, reading time). */
+  meta?: ReactNode;
 }
 
-export function PostCard({ post, dense, className, children, ...rest }: PostCardProps) {
+export function PostCard({ post, dense, linkAs: LinkAs = 'a', meta, className, children, ...rest }: PostCardProps) {
   return (
     <article className={cx(postCard({ dense }), className)} {...rest}>
-      <PostMeta post={post} />
+      {meta ?? <PostMeta post={post} />}
       <h3 className={postCardClasses.title}>
-        <a href={post.href}>{post.title}</a>
+        <LinkAs href={post.href}>{post.title}</LinkAs>
       </h3>
       {!dense && post.excerpt && <p className={postCardClasses.excerpt}>{post.excerpt}</p>}
       {children}
@@ -112,15 +116,31 @@ export interface FeaturedPostCardProps extends ComponentPropsWithoutRef<'article
   post: PostSummary;
   /** Custom visual slot (illustration, image). */
   visual?: ReactNode;
+  /** Render the title link as your router's link component (e.g. `next/link`). Defaults to `<a>`. */
+  linkAs?: LinkComponent;
+  /** Replaces the default meta row (category pill, date, reading time). */
+  meta?: ReactNode;
+  /** Slot rendered above the meta row — e.g. a "Featured" badge. */
+  eyebrow?: ReactNode;
 }
 
-export function FeaturedPostCard({ post, visual, className, children, ...rest }: FeaturedPostCardProps) {
+export function FeaturedPostCard({
+  post,
+  visual,
+  linkAs: LinkAs = 'a',
+  meta,
+  eyebrow,
+  className,
+  children,
+  ...rest
+}: FeaturedPostCardProps) {
   return (
     <article className={cx(featuredPostCard(), className)} {...rest}>
       <div className={featuredPostCardClasses.body}>
-        <PostMeta post={post} />
+        {eyebrow}
+        {meta ?? <PostMeta post={post} />}
         <h2 className={featuredPostCardClasses.title}>
-          <a href={post.href}>{post.title}</a>
+          <LinkAs href={post.href}>{post.title}</LinkAs>
         </h2>
         {post.excerpt && <p className={postCardClasses.excerpt}>{post.excerpt}</p>}
         {children}
@@ -163,10 +183,12 @@ export function SidebarSection({ title, children, ...rest }: SidebarSectionProps
   );
 }
 
-export interface HeroProps extends ComponentPropsWithoutRef<'section'> {
-  eyebrow?: string;
-  title: string;
-  description?: string;
+export interface HeroProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
+  /** Plain text or inline markup (e.g. a status dot before the text). */
+  eyebrow?: ReactNode;
+  /** Plain text or inline markup (e.g. one word in a muted tone). */
+  title: ReactNode;
+  description?: ReactNode;
 }
 
 export function Hero({ eyebrow, title, description, className, children, ...rest }: HeroProps) {

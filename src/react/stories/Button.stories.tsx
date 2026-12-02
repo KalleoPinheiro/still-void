@@ -8,7 +8,7 @@ const meta: Meta<typeof Button> = {
   tags: ['autodocs'],
   argTypes: {
     variant: {
-      options: ['default', 'destructive', 'outline', 'secondary', 'ghost', 'link', 'accent'],
+      options: ['default', 'primary', 'destructive', 'outline', 'secondary', 'ghost', 'link', 'accent'],
       control: { type: 'select' },
     },
     size: {
@@ -125,4 +125,21 @@ export const Disabled: Story = {
     disabled: true,
     children: 'Disabled',
   },
+};
+
+/** `primary` is an alias of `accent`: the one filled call to action per view. `default` is the neutral surface button. */
+export const Primary: Story = {
+  args: {
+    variant: 'primary',
+    children: 'Salvar',
+  },
+};
+
+/** `asChild` merges the button's classes onto your router's link (here a plain `<a>` stands in for `next/link`). */
+export const AsChildLink: Story = {
+  render: () => (
+    <Button asChild variant="outline">
+      <a href="#docs">Ler a documentação</a>
+    </Button>
+  ),
 };

@@ -14,6 +14,8 @@ export interface ReadingProgressProps extends ComponentPropsWithoutRef<'div'> {
    * readers with `aria-valuenow` updates.
    */
   announce?: boolean;
+  /** Accessible name when `announce` is on. Defaults to `"Reading progress"`. */
+  label?: string;
 }
 
 /**
@@ -21,7 +23,13 @@ export interface ReadingProgressProps extends ComponentPropsWithoutRef<'div'> {
  * the `--sv-reading-progress` CSS var (see style.css), not React state, so
  * scrolling doesn't re-render this component on every frame.
  */
-export function ReadingProgress({ target, announce, className, ...rest }: ReadingProgressProps) {
+export function ReadingProgress({
+  target,
+  announce,
+  label = 'Reading progress',
+  className,
+  ...rest
+}: ReadingProgressProps) {
   const percent = useReadingProgress(target, announce ? 0.1 : 1);
   const a11yProps = announce
     ? {
@@ -29,7 +37,7 @@ export function ReadingProgress({ target, announce, className, ...rest }: Readin
         'aria-valuemin': 0,
         'aria-valuemax': 100,
         'aria-valuenow': Math.round(percent * 100),
-        'aria-label': 'Reading progress',
+        'aria-label': label,
       }
     : { 'aria-hidden': true as const };
 

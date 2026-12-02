@@ -33,7 +33,7 @@ const SelectTrigger = React.forwardRef<
     // of which this package ever declared: the field had no visible focus.
     <SelectPrimitive.Trigger
       ref={ref}
-      className={cn("sv-field", className)}
+      className={cn("sv-field", "sv-field--trigger", className)}
       {...props}
     >
       {children}

@@ -25,6 +25,10 @@ export function field(options: FieldOptions = {}): string {
 export const fieldClasses = {
   choice: 'sv-choice',
   srOnly: 'sv-sr-only',
+  /** Wrapper of a label + control + messages group (the `Field` component). */
+  group: 'sv-form-field',
+  label: 'sv-label',
+  labelRequired: 'sv-label__required',
 } as const;
 
 /**

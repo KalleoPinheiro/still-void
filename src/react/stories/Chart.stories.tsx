@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ChartAxis, ChartBar, ChartContainer, ChartGrid, ChartLine } from '../../components/ui/chart';
+import {
+  ChartAxis,
+  ChartBar,
+  ChartContainer,
+  ChartGrid,
+  ChartLegend,
+  ChartLine,
+} from '../../components/ui/chart';
 
 const meta: Meta<typeof ChartContainer> = {
   title: 'shadcn/Chart',
@@ -90,5 +97,47 @@ export const Bars: Story = {
         color="var(--sv-info-ink)"
       />
     </ChartContainer>
+  ),
+};
+
+/** Markers, a dashed second series (tells series apart without color) and an HTML legend. */
+export const MarkersAndLegend: Story = {
+  name: 'Markers, dash and legend',
+  render: () => (
+    <div>
+      <ChartContainer width={width} height={height} aria-label="PUSH vs DET">
+        <ChartGrid orientation="horizontal" positions={[20, 60, 100]} width={width} />
+        <ChartLine
+          label="PUSH"
+          markers
+          points={[
+            { x: 0, y: 100 },
+            { x: 120, y: 70 },
+            { x: 240, y: 50 },
+            { x: 360, y: 20 },
+          ]}
+          color="var(--sv-accent-ink)"
+        />
+        <ChartLine
+          label="DET"
+          markers
+          dash="dashed"
+          strokeWidth={1.5}
+          points={[
+            { x: 0, y: 90 },
+            { x: 120, y: 80 },
+            { x: 240, y: 40 },
+            { x: 360, y: 15 },
+          ]}
+          color="var(--sv-warning-ink)"
+        />
+      </ChartContainer>
+      <ChartLegend
+        items={[
+          { label: 'PUSH', color: 'var(--sv-accent-ink)' },
+          { label: 'DET', color: 'var(--sv-warning-ink)', dashed: true },
+        ]}
+      />
+    </div>
   ),
 };

@@ -1,8 +1,8 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 import { Icon } from '../../components/ui/icon';
 import { cx } from '../../recipes/cx';
 import { footer, footerClasses, header, headerClasses, logo, logoClasses } from '../../recipes/shell';
-import type { NavItem } from '../../types';
+import type { LinkComponent, NavItem } from '../../types';
 
 /*
  * Shell components are Server Component safe: no hooks, no browser APIs.
@@ -13,14 +13,19 @@ import type { NavItem } from '../../types';
 export interface LogoProps extends ComponentPropsWithoutRef<'a'> {
   label: string;
   href?: string;
+  /** Render the link as your router's link component (e.g. `next/link`). Defaults to `<a>`. */
+  linkAs?: LinkComponent;
 }
 
-export function Logo({ label, href = '/', className, ...rest }: LogoProps) {
+export function Logo({ label, href = '/', linkAs = 'a', className, ...rest }: LogoProps) {
+  // Widened on purpose: `rest` carries arbitrary <a> attributes, which the
+  // narrow LinkComponent contract does not enumerate.
+  const LinkAs = linkAs as ElementType;
   return (
-    <a href={href} className={cx(logo(), className)} {...rest}>
+    <LinkAs href={href} className={cx(logo(), className)} {...rest}>
       <span className={logoClasses.dot} aria-hidden="true" />
       {label}
-    </a>
+    </LinkAs>
   );
 }
 
@@ -32,9 +37,25 @@ export interface HeaderProps extends ComponentPropsWithoutRef<'header'> {
   actions?: ReactNode;
   /** Frosted glass background (default true). */
   glass?: boolean;
+  /** Render nav links as your router's link component (e.g. `next/link`). Defaults to `<a>`. */
+  linkAs?: LinkComponent;
+  /** Accessible name of the mobile menu toggle. Defaults to `"Menu"`. */
+  menuLabel?: string;
+  /** Accessible name of the `<nav>` landmark. Omitted by default. */
+  navLabel?: string;
 }
 
-export function Header({ logo: logoSlot, items = [], actions, glass, className, ...rest }: HeaderProps) {
+export function Header({
+  logo: logoSlot,
+  items = [],
+  actions,
+  glass,
+  linkAs: LinkAs = 'a',
+  menuLabel = 'Menu',
+  navLabel,
+  className,
+  ...rest
+}: HeaderProps) {
   return (
     <header className={cx(header({ glass }), className)} {...rest}>
       {logoSlot}
@@ -43,19 +64,19 @@ export function Header({ logo: logoSlot, items = [], actions, glass, className, 
         // JavaScript: CSS forces it open above that width (a no-op wrapper),
         // native click-to-toggle handles it below (see DESIGN.md §5).
         <details className={headerClasses.navToggle}>
-          <summary className={headerClasses.navSummary} aria-label="Menu">
+          <summary className={headerClasses.navSummary} aria-label={menuLabel}>
             <Icon name="menu" />
           </summary>
-          <nav className={headerClasses.nav}>
+          <nav className={headerClasses.nav} aria-label={navLabel}>
             {items.map((item) => (
-              <a
+              <LinkAs
                 key={item.href}
                 href={item.href}
                 className={item.active ? headerClasses.linkActive : headerClasses.link}
                 aria-current={item.active ? 'page' : undefined}
               >
                 {item.label}
-              </a>
+              </LinkAs>
             ))}
           </nav>
         </details>
@@ -69,18 +90,20 @@ export interface FooterProps extends ComponentPropsWithoutRef<'footer'> {
   author?: string;
   links?: NavItem[];
   children?: ReactNode;
+  /** Render footer links as your router's link component (e.g. `next/link`). Defaults to `<a>`. */
+  linkAs?: LinkComponent;
 }
 
-export function Footer({ author, links = [], children, className, ...rest }: FooterProps) {
+export function Footer({ author, links = [], children, linkAs: LinkAs = 'a', className, ...rest }: FooterProps) {
   return (
     <footer className={cx(footer(), className)} {...rest}>
       {author && <span>{author}</span>}
       {links.length > 0 && (
         <div className={footerClasses.links}>
           {links.map((link) => (
-            <a key={link.href} href={link.href} className={footerClasses.link}>
+            <LinkAs key={link.href} href={link.href} className={footerClasses.link}>
               {link.label}
-            </a>
+            </LinkAs>
           ))}
         </div>
       )}

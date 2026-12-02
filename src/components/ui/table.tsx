@@ -8,10 +8,20 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
   stack?: boolean
 }
 
+/*
+ * Explicit ARIA table roles on every element of the family. They restate the
+ * native semantics, so a regular table reads exactly the same — but `Table
+ * stack` sets `display: block` on the table, rows and cells below 40rem, and
+ * several engines (Safari/VoiceOver, older Chromium) drop the implicit table
+ * semantics once a table element stops being `display: table*`. The explicit
+ * roles keep "row 2 of 5, column Name" announcements working in stacked mode.
+ * A `role` passed by the consumer still wins (spread after).
+ */
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, containerClassName, stack, ...props }, ref) => (
     <div className={cn(tableClasses.container, containerClassName)}>
       <table
+        role="table"
         className={cn(table(), stack && "sv-table--stack", className)}
         ref={ref}
         {...props}
@@ -26,7 +36,7 @@ export interface TableHeaderProps
 
 const TableHeader = React.forwardRef<HTMLTableSectionElement, TableHeaderProps>(
   ({ className, ...props }, ref) => (
-    <thead className={cn(tableClasses.head, className)} ref={ref} {...props} />
+    <thead role="rowgroup" className={cn(tableClasses.head, className)} ref={ref} {...props} />
   )
 )
 TableHeader.displayName = "TableHeader"
@@ -36,7 +46,7 @@ export interface TableBodyProps
 
 const TableBody = React.forwardRef<HTMLTableSectionElement, TableBodyProps>(
   ({ className, ...props }, ref) => (
-    <tbody className={cn(tableClasses.body, className)} ref={ref} {...props} />
+    <tbody role="rowgroup" className={cn(tableClasses.body, className)} ref={ref} {...props} />
   )
 )
 TableBody.displayName = "TableBody"
@@ -46,7 +56,7 @@ export interface TableFooterProps
 
 const TableFooter = React.forwardRef<HTMLTableSectionElement, TableFooterProps>(
   ({ className, ...props }, ref) => (
-    <tfoot className={cn(tableClasses.foot, className)} ref={ref} {...props} />
+    <tfoot role="rowgroup" className={cn(tableClasses.foot, className)} ref={ref} {...props} />
   )
 )
 TableFooter.displayName = "TableFooter"
@@ -55,7 +65,7 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
 
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ className, ...props }, ref) => (
-    <tr className={cn(tableClasses.row, className)} ref={ref} {...props} />
+    <tr role="row" className={cn(tableClasses.row, className)} ref={ref} {...props} />
   )
 )
 TableRow.displayName = "TableRow"
@@ -65,7 +75,14 @@ export interface TableHeadProps
 
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   ({ className, ...props }, ref) => (
-    <th className={cn(tableClasses.th, className)} ref={ref} {...props} />
+    <th
+      // A row header (`scope="row"`) is a rowheader; every other <th> in this
+      // family is a column header (the TableHeader row).
+      role={props.scope === "row" || props.scope === "rowgroup" ? "rowheader" : "columnheader"}
+      className={cn(tableClasses.th, className)}
+      ref={ref}
+      {...props}
+    />
   )
 )
 TableHead.displayName = "TableHead"
@@ -79,6 +96,7 @@ export interface TableCellProps
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
   ({ className, label, ...props }, ref) => (
     <td
+      role="cell"
       className={cn(tableClasses.td, className)}
       data-label={label}
       ref={ref}
