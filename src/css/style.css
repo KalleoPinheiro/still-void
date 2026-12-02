@@ -673,7 +673,6 @@ body.sv-body {
 .sv-link:focus-visible {
   outline: 2px solid var(--sv-accent-ink);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
 /* ---------- Forms ---------- */
@@ -1997,7 +1996,6 @@ body.sv-body {
 .sv-chart-legend__swatch--bar {
   height: var(--sv-space-2);
   border-top: none;
-  border-radius: 2px;
   background: var(--sv-series-color, var(--sv-text-2));
 }
 
