@@ -1974,9 +1974,12 @@ body.sv-body {
 }
 .sv-progress__indicator {
   height: 100%;
+  width: 100%;
   background: var(--sv-accent);
   border-radius: var(--sv-radius-full);
-  transition: width var(--sv-duration-fast) var(--sv-ease-hover);
+  transform-origin: 0 50%;
+  /* Fill amount is set as `transform: scaleX(...)` by the component. */
+  transition: transform var(--sv-duration-fast) var(--sv-ease-hover);
 }
 
 /* ---------- Pagination ---------- */

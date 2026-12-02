@@ -34,34 +34,34 @@ describe('Progress — defaults (R4-04 AC2/AC3)', () => {
   });
 });
 
-describe('Progress — indicator width (R4-04 AC4)', () => {
+describe('Progress — indicator scaleX (R4-04 AC4)', () => {
   test.each([
-    [9, 17, `${(9 / 17) * 100}%`],
-    [0, 100, '0%'],
-    [50, 100, '50%'],
-    [15, 15, '100%'],
-  ])('value=%s max=%s -> width %s', (value, max, expected) => {
+    [9, 17, `scaleX(${9 / 17})`],
+    [0, 100, 'scaleX(0)'],
+    [50, 100, 'scaleX(0.5)'],
+    [15, 15, 'scaleX(1)'],
+  ])('value=%s max=%s -> %s', (value, max, expected) => {
     const { indicator } = renderProgress({ value, max });
-    expect(indicator.style.width).toBe(expected);
+    expect(indicator.style.transform).toBe(expected);
   });
 });
 
 describe('Progress — clamping (edge cases)', () => {
   test('value above max clamps to 100% and aria-valuenow to max', () => {
     const { root, indicator } = renderProgress({ value: 25, max: 17 });
-    expect(indicator.style.width).toBe('100%');
+    expect(indicator.style.transform).toBe('scaleX(1)');
     expect(root.getAttribute('aria-valuenow')).toBe('17');
   });
 
   test('negative value clamps to 0% and aria-valuenow to 0', () => {
     const { root, indicator } = renderProgress({ value: -5, max: 10 });
-    expect(indicator.style.width).toBe('0%');
+    expect(indicator.style.transform).toBe('scaleX(0)');
     expect(root.getAttribute('aria-valuenow')).toBe('0');
   });
 
   test('max=0 renders 0% instead of dividing by zero', () => {
     const { indicator } = renderProgress({ value: 5, max: 0 });
-    expect(indicator.style.width).toBe('0%');
+    expect(indicator.style.transform).toBe('scaleX(0)');
   });
 });
 
@@ -71,19 +71,19 @@ describe('Progress — invalid max (R4-04 correctness, CodeRabbit finding)', () 
     expect(root.getAttribute('aria-valuemin')).toBe('0');
     expect(root.getAttribute('aria-valuemax')).toBe('0');
     expect(root.getAttribute('aria-valuenow')).toBe('0');
-    expect(indicator.style.width).toBe('0%');
+    expect(indicator.style.transform).toBe('scaleX(0)');
   });
 
   test('NaN max normalizes to 0', () => {
     const { root, indicator } = renderProgress({ value: 5, max: Number.NaN });
     expect(root.getAttribute('aria-valuemax')).toBe('0');
-    expect(indicator.style.width).toBe('0%');
+    expect(indicator.style.transform).toBe('scaleX(0)');
   });
 
   test('Infinity max normalizes to 0 (non-finite is rejected, not just non-negative)', () => {
     const { root, indicator } = renderProgress({ value: 5, max: Number.POSITIVE_INFINITY });
     expect(root.getAttribute('aria-valuemax')).toBe('0');
-    expect(indicator.style.width).toBe('0%');
+    expect(indicator.style.transform).toBe('scaleX(0)');
   });
 });
 

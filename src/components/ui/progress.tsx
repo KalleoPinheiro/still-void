@@ -27,7 +27,11 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
   ({ className, value = 0, max = 100, ...props }, ref) => {
     const safeMax = normalizeMax(max)
     const clamped = clamp(value, safeMax)
-    const percent = safeMax === 0 ? 0 : (clamped / safeMax) * 100
+    // Scale in [0, 1] so the fill can be animated with `transform: scaleX`
+    // (the CSS transition targets transform, not width — layout is not
+    // recalculated on every tick). `prefers-reduced-motion` zeroes that
+    // transition in style.css.
+    const scale = safeMax === 0 ? 0 : clamped / safeMax
 
     return (
       <div
@@ -43,7 +47,10 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
         aria-valuemax={safeMax}
         className={cn("sv-progress", className)}
       >
-        <div className="sv-progress__indicator" style={{ width: `${percent}%` }} />
+        <div
+          className="sv-progress__indicator"
+          style={{ transform: `scaleX(${scale})` }}
+        />
       </div>
     )
   },
