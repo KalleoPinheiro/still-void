@@ -20,7 +20,10 @@ export function useRestoreFocus(
   onCloseAutoFocus: ((event: Event) => void) | undefined,
 ): (event: Event) => void {
   const [opener] = React.useState<HTMLElement | null>(() => {
-    const active = typeof document === "undefined" ? null : document.activeElement
+    // Server render: no document, and `instanceof HTMLElement` would throw a
+    // ReferenceError there (the right-hand side is evaluated even for null).
+    if (typeof document === "undefined") return null
+    const active = document.activeElement
     return active instanceof HTMLElement && active !== document.body ? active : null
   })
 
