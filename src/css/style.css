@@ -959,11 +959,11 @@ body.sv-body {
 }
 
 .sv-btn--destructive {
-  background: var(--sv-danger);
+  background: var(--sv-danger-ink);
   color: var(--sv-bg);
 }
 .sv-btn--destructive:hover {
-  background: color-mix(in srgb, var(--sv-danger) 90%, transparent);
+  background: color-mix(in srgb, var(--sv-danger-ink) 90%, var(--sv-text));
 }
 
 .sv-btn--outline {
@@ -1006,7 +1006,7 @@ body.sv-body {
   color: var(--sv-bg);
 }
 .sv-btn--accent:hover {
-  background: color-mix(in srgb, var(--sv-accent-ink) 90%, transparent);
+  background: color-mix(in srgb, var(--sv-accent-ink) 90%, var(--sv-text));
 }
 
 .sv-btn--sm {
@@ -1184,21 +1184,23 @@ body.sv-body {
 }
 
 /* ---------- Badge ---------- */
-/* Default variant uses var(--sv-accent) rather than a fixed hue, so the
-   badge follows [data-accent] instead of locking to cyan (One-Accent Rule —
-   orchestrator audit, tasks.md pre-T17). The destructive text color is
-   var(--sv-bg) rather than var(--sv-danger-ink): --sv-danger-ink equals
-   --sv-danger in dark mode, which would render invisible text on the
-   danger fill — var(--sv-bg) mirrors the contrast approach the default
-   variant already used (text-sv-bg on a colored fill) and stays legible in
-   both themes. */
+/* Filled variants paint the *ink* step of their hue, never the surface step,
+   under light text (`var(--sv-bg)`). The ink step is what makes a hue safe to
+   pair with text: in dark mode `--sv-accent-ink`/`--sv-danger-ink` resolve to
+   the very same values as `--sv-accent`/`--sv-danger` (so nothing changes
+   there), and in light mode they are the darker per-hue steps that clear
+   WCAG AA (≥4.5:1) against `--sv-bg`. Painting the surface step instead —
+   what this rule did up to 3.5.1 — measured 1.79:1 (badge, cyan) and 2.93:1
+   (destructive) in light mode: near-white text on a light fill. The default
+   variant still follows [data-accent] (One-Accent Rule); `.sv-btn--accent`
+   uses the same ink-fill pairing. Pairs are asserted in tests/contrast.test.ts. */
 .sv-badge {
   display: inline-flex;
   align-items: center;
   padding: var(--sv-space-1) var(--sv-space-2);
   border: 1px solid transparent;
   border-radius: var(--sv-radius-full);
-  background: var(--sv-accent);
+  background: var(--sv-accent-ink);
   color: var(--sv-bg);
   font-size: var(--sv-text-xs);
   font-weight: 600;
@@ -1221,11 +1223,11 @@ body.sv-body {
 }
 
 .sv-badge--destructive {
-  background: var(--sv-danger);
+  background: var(--sv-danger-ink);
   color: var(--sv-bg);
 }
 .sv-badge--destructive:hover {
-  background: color-mix(in srgb, var(--sv-danger) 90%, transparent);
+  background: color-mix(in srgb, var(--sv-danger-ink) 90%, var(--sv-text));
 }
 
 .sv-badge--outline {
@@ -1887,6 +1889,20 @@ body.sv-body {
   background: var(--sv-surface);
   color: var(--sv-text);
   border-right: 1px solid var(--sv-border);
+}
+
+/* CSS-first first paint (SSR). Before hydration SidebarProvider omits
+   `data-mobile` and SidebarPanel renders the in-flow <aside>, so desktop
+   paints with the sidebar already in place (no layout shift). Below the
+   default breakpoint (1024px, SidebarProvider's default) this hides that
+   <aside> until JS mounts the drawer instead. A custom `breakpoint` prop gets
+   the equivalent rule from the provider itself (scoped by `data-breakpoint`).
+   `collapsible="none"` stays in flow at every width, as after hydration. */
+@media (width < 1024px) {
+  .sv-app-shell:not([data-mobile]):not([data-breakpoint]):not([data-collapsible='none'])
+    .sv-app-sidebar {
+    display: none;
+  }
 }
 
 .sv-app-sidebar__drawer {

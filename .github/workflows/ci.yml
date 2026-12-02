@@ -37,6 +37,11 @@ jobs:
       # and bundler. The CSS entrypoints are excluded — they are stylesheets,
       # not modules, so "no type declarations" is the intended state.
       - run: npm run lint:package
+      # Bundles one-import consumers of the built ESM (ThemeToggle, Button,
+      # Dialog…) and fails if one drags in an unrelated dependency (Radix,
+      # tailwind-merge) or exceeds its size budget — the per-module output
+      # is what keeps the client entry tree-shakable.
+      - run: npm run check:treeshake
 
   changeset:
     name: changeset

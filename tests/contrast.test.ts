@@ -107,3 +107,49 @@ describe('WCAG AA non-text contrast — control border', () => {
     }
   }
 });
+
+// Filled Badge / destructive Button & Badge: text `var(--sv-bg)` over a hue
+// fill. Up to 3.5.1 the fills used the *surface* step (`--sv-accent`,
+// `--sv-danger`) and measured 1.79:1 (badge, cyan) and 2.93:1 (destructive) in
+// light mode. They now paint the *ink* step — identical to the surface step in
+// dark mode, darker in light mode.
+//
+// Hover: the filled buttons used to mix their fill 90% with `transparent`,
+// which over a light page *lightens* the fill — `.sv-btn--accent:hover`
+// measured 4.14–4.23:1 in light mode. They now mix 90% with `--sv-text`, which
+// moves the fill away from `--sv-bg` in both themes (darker in light, lighter
+// in dark), so hover can only raise the ratio.
+function mix(fgColor: string, bgColor: string, alpha: number): string {
+  const fg = parseColor(fgColor);
+  const bg = parseColor(bgColor);
+  const hex = fg.map((v, i) => Math.round((v * alpha + bg[i]! * (1 - alpha)) * 255).toString(16).padStart(2, '0'));
+  return `#${hex.join('')}`;
+}
+
+describe('WCAG AA contrast — filled Badge / Button variants (ink fill, sv-bg text)', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    const fills: Array<[string, string, boolean]> = [
+      ...Object.entries(accentsInk[theme]).map(
+        ([n, ink]) => [`Badge default / Button accent (accent-${n}-ink)`, ink, true] as [string, string, boolean],
+      ),
+      ['Button/Badge destructive (danger-ink)', semanticInk[theme].danger, true],
+    ];
+    for (const [label, fill, hasHover] of fills) {
+      test(`${theme} ${label} with sv-bg text clears ${AA_TEXT}:1`, () => {
+        expect(contrastRatio(colors[theme].bg, fill)).toBeGreaterThanOrEqual(AA_TEXT);
+      });
+      if (hasHover) {
+        test(`${theme} ${label} hover (90% mixed with sv-text) with sv-bg text clears ${AA_TEXT}:1`, () => {
+          expect(contrastRatio(colors[theme].bg, mix(fill, colors[theme].text, 0.9))).toBeGreaterThanOrEqual(AA_TEXT);
+        });
+      }
+    }
+  }
+
+  test('regression evidence: the old fills failed in light mode', () => {
+    expect(contrastRatio(colors.light.bg, accents.cyan)).toBeLessThan(AA_TEXT);
+    expect(contrastRatio(colors.light.bg, semantic.light.danger)).toBeLessThan(AA_TEXT);
+    // old hover: accent-ink 90% over transparent on the light page
+    expect(contrastRatio(colors.light.bg, mix(accentsInk.light.cyan, colors.light.bg, 0.9))).toBeLessThan(AA_TEXT);
+  });
+});

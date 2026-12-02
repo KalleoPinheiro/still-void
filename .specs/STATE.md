@@ -138,6 +138,22 @@
 - **Date**: 2026-08-29
 - **Status**: active
 
+### AD-018
+- **Decision**: O build ESM passa a gerar **um entry esbuild por módulo de primeira parte** (descobertos via metafile a partir de `src/react/index.ts` e `src/react/client/index.ts`) com `splitting: true`; os stubs ficam em `dist/react/**/_modules/` e os chunks em `dist/react/**/chunk-*.js`, fora do mapa `exports`. O CJS continua em arquivo único por entry. `'use client'` vai em toda saída ESM do entry client. `scripts/check-treeshake.mjs` roda no CI depois do build.
+- **Reason**: Com `splitting: false` e entrada única, o esbuild do consumidor não consegue eliminar nada dentro do arquivo (chamadas `forwardRef(...)` e atribuições `displayName` contam como efeito colateral): importar só `ThemeToggle` custava ~169 KB min / ~53 KB gzip. Medido com esbuild resolvendo o pacote via `node_modules`: `ThemeToggle` cai para 613 B, `Dialog` para ~79 KB.
+- **Trade-off**: `dist/` tem ~130 arquivos JS em vez de 4; nomes de chunk têm hash. `.d.ts`/`.d.cts` continuam idênticos byte a byte.
+- **Scope**: `tsup.config.ts`, `scripts/clean-dist.mjs`, `scripts/check-treeshake.mjs`, CI.
+- **Date**: 2026-12-02
+- **Status**: active
+
+### AD-019
+- **Decision**: `SidebarProvider` renderiza **CSS-first** antes da hidratação: servidor e render de hidratação emitem o `<aside>` em fluxo, sem `data-mobile`, `isMobile = false`; uma media query em `style.css` (1024px) — ou um `<style>` inline com `data-breakpoint` para breakpoint customizado — esconde o `<aside>` abaixo do breakpoint até o JS montar a gaveta. Depois da hidratação, `matchMedia` decide como antes.
+- **Reason**: O snapshot de servidor do `useMediaQuery` dizia "celular", então todo desktop pintava sem a sidebar e o conteúdo saltava 224 px após hidratar (estomasystech `sidebar-space`, CLS ~0,18, #544).
+- **Trade-off**: Em celular, até hidratar, a página não tem o painel (igual a antes) e o `<aside>` existe no DOM escondido por CSS; breakpoint customizado depende de um `<style>` inline efêmero.
+- **Scope**: `SidebarProvider`, `SidebarPanel`, `.sv-app-shell`.
+- **Date**: 2026-12-02
+- **Status**: active
+
 ## Handoff
 
 - **Rodadas 1–3** (`form-and-data-primitives`, `still-void-gaps-round-2`, `still-void-gaps-round-3`): ✅ todas concluídas, mergeadas em `main` (PR #10, #12, #13) e **publicadas no npm** (`3.0.0` → `3.0.1` via PRs de `chore: version packages`, última delas PR #14, já mergeada). Sem trabalho pendente dessas rodadas.
