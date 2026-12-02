@@ -170,6 +170,22 @@
 - **Date**: 2026-12-02
 - **Status**: active
 
+### AD-022
+- **Decision**: Cascata por `@layer` em vez de `!important`. `shadcn-overrides.css` declara `@layer theme, base, components, utilities, sv-overrides;` e põe as regras em `sv-overrides`; `.sv-gradient-border` (theme.css) vai para `@layer components`, com a mesma declaração de ordem do Tailwind v4 antes.
+- **Reason**: A primeira declaração de `@layer` fixa a ordem, então a ordem fica certa qualquer que seja a ordem de import. `sv-overrides` vence `shadow-*` sem `!important`; `.sv-gradient-border` deixa `rounded-*`/`bg-*` do consumidor vencerem (o blog mantinha uma cópia local por isso). Verificado no Chrome headless nas duas ordens de import.
+- **Trade-off**: CSS não-layered do app e utilitários com `!` passam a vencer essas regras — é a intenção explícita do consumidor.
+- **Scope**: `src/css/shadcn-overrides.css`, `.sv-gradient-border` em `src/css/theme.css`.
+- **Date**: 2026-12-02
+- **Status**: active
+
+### AD-023
+- **Decision**: `safeHref` (server-safe) troca por `"#"` hrefs `javascript:`/`vbscript:`/`data:` em todo componente que renderiza link, inclusive via `linkAs`/`asChild`.
+- **Reason**: O React 19 neutraliza `javascript:` só em `<a>` nativo; `data:`/`vbscript:` e componentes de link customizados (`next/link`) não passam por isso, e `href` costuma vir de CMS/markdown.
+- **Trade-off**: Um `data:` legítimo em link (download inline) deixa de funcionar nesses componentes; use um `<a>` próprio.
+- **Scope**: `src/lib/safe-href.ts`, Shell, Content, `TextLink`, `PaginationLink`.
+- **Date**: 2026-12-02
+- **Status**: active
+
 ## Handoff
 
 - **Rodadas 1–3** (`form-and-data-primitives`, `still-void-gaps-round-2`, `still-void-gaps-round-3`): ✅ todas concluídas, mergeadas em `main` (PR #10, #12, #13) e **publicadas no npm** (`3.0.0` → `3.0.1` via PRs de `chore: version packages`, última delas PR #14, já mergeada). Sem trabalho pendente dessas rodadas.

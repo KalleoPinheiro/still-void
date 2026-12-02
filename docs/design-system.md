@@ -22,7 +22,7 @@ Plus CSS entries, framework-neutral, imported once at the app root:
 | --- | --- |
 | `@still-void/ui/theme.css` | CSS custom properties (`--sv-*`): color tokens, dark/light via `[data-theme]`, accents via `[data-accent]` |
 | `@still-void/ui/style.css` | All component classes (`sv-*`) — this is all a consumer needs for every server-safe component, Tailwind or not |
-| `@still-void/ui/shadcn-overrides.css` | **Opt-in.** Applies `box-shadow: none !important` to bare element selectors (`button`, `input`, `select`, `textarea`, …). Never imported by `style.css` — importing it automatically would reach into a consumer's own components, not just the package's |
+| `@still-void/ui/shadcn-overrides.css` | **Opt-in.** Applies `box-shadow: none` to bare element selectors (`button`, `input`, `select`, `textarea`, …) inside its own `sv-overrides` cascade layer, ordered after Tailwind v4's `utilities` — it beats `shadow-*` utilities without `!important`, while an explicit `shadow-lg!` or the app's unlayered CSS still wins. Never imported by `style.css` — importing it automatically would reach into a consumer's own components, not just the package's |
 
 Plus one Tailwind entry, for consumers who compose their own markup with Tailwind
 utilities on top of Still Void's tokens:
@@ -106,6 +106,8 @@ component:
 | --- | --- |
 | `Header`, `Logo`, `Footer` | Shell layout pieces |
 | `Content` primitives — `CategoryPill`, `PostCard`, `FeaturedPostCard`, `PostGrid`, `Layout`, `Sidebar`, `SidebarSection`, `Hero`, `Skeleton`, `CardSkeleton` | Blog/content layout |
+| `safeHref` | Returns `"#"` for `javascript:`, `vbscript:` and `data:` hrefs (after the browser's own whitespace/control-character normalisation), anything else unchanged. Every link-rendering component (`Logo`, `Header`, `Footer`, `PostCard`, `FeaturedPostCard`, `TextLink`, `PaginationLink`) already runs its `href` through it, including with `linkAs` |
+| `PageHeader` | App screen header: `title` (`headingLevel` `h1`–`h3`), `description`, `badge` (`stackBadge` puts a wide one below the title under 40rem), `leading`, `actions`. Stacked mobile-first, side by side from 40rem (`.sv-page-header*`) |
 | `Article`, `ThemeScript` | Article shell; `ThemeScript` inlines the pre-hydration theme script to avoid FOUC |
 | `Button` (variants `default`/`destructive`/`outline`/`secondary`/`ghost`/`link`/`accent`), `Card` (+ `CardHeader`/`CardFooter`/`CardTitle`/`CardDescription`/`CardContent`; renders `<div>` by default, `as="section"\|"article"\|"li"\|"aside"` to pick another tag, or `asChild` to merge onto a single child — `asChild` wins if both are given), `Alert` (+ `AlertTitle`/`AlertDescription`), `Badge`, `Input` | shadcn/ui components with no internal state |
 | `Icon` | Curated, server-safe icon set over `@heroicons/react/24/outline`. `name` (a closed union), `size` (`sm`\|`md`\|`lg`, default `md`, sized via `.sv-icon` tokens, never a `size` prop on the underlying SVG), `label` for an accessible name (otherwise `aria-hidden`) |
@@ -163,6 +165,7 @@ declare its own. A `RadioGroupItem`'s own `name` always wins over the group's.
 | `useScrollSpy`, `useReadingProgress`, `useMediaQuery` | Raw hooks, if you want to build custom UI around the behaviors |
 | `createMediaQuery` | Behavior over `window.matchMedia` with `getSnapshot()`, `subscribe()`, `destroy()` — used by `useMediaQuery` and `SidebarProvider`. Returns an inert controller when `matchMedia` is unavailable (e.g., in jsdom without a stub) |
 | `SidebarProvider`, `useSidebar`, `SidebarPanel`, `SidebarTrigger`, `SidebarInset` | Responsive app shell: sidebar becomes a drawer below a breakpoint. **Coexists with `Sidebar`/`SidebarSection`** (the content-rail family) — see "Sidebar vs. SidebarPanel" below |
+| `Combobox` | Text field with an asynchronous option list (ARIA 1.2 combobox + listbox): `onSearch(term, { signal })` after `debounceMs` (250) once the term has `minLength` (1) characters; loading/empty/error/hint states in a polite live region (`labels` translatable); ↓/↑/Enter/Escape; controlled (`value`) or uncontrolled (`defaultValue`); `name` adds a hidden input with the picked `value`. Use it when the full list can't be loaded up front (where `Select`/`NativeSelect` need every option) |
 | `ToastProvider`, `useToast` | Notification queue: up to 3 toasts (configurable), auto-dismiss (5s default), pauses on hover/focus. Four severities map to semantic `aria-live` announcements. |
 | shadcn/ui: `Dialog` family, `BottomSheet` family, `AlertDialog` family, `DropdownMenu` family, `Select` family, `Tabs` family, `Tooltip` family | Radix-backed, require client state. `DialogContent` renders a close button by default (`<Icon name="x" />`, opt out with `showCloseButton={false}`); `AlertDialogContent` never does — a destructive confirmation resolves through explicit `AlertDialogAction`/`AlertDialogCancel`, not an escape-hatch X |
 

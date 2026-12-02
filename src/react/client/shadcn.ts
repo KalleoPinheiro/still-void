@@ -98,3 +98,11 @@ export {
   TooltipContent,
   TooltipProvider,
 } from '../../components/ui/tooltip';
+
+export {
+  Combobox,
+  type ComboboxProps,
+  type ComboboxOption,
+  type ComboboxLabels,
+  defaultComboboxLabels,
+} from '../../components/ui/combobox';
