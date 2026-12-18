@@ -18,11 +18,14 @@ fi
 
 PADROES=(
   # git destrutivo ou na main
-  "push([[:space:]].*)?[[:space:]](--force|-f)([[:space:]=]|$)"
+  "push([[:space:]].*)?[[:space:]](--force(-with-lease|-if-includes)?|-f)([[:space:]=]|$)"
   "push([[:space:]].*)?[[:space:]]\+[^[:space:]]"
-  "push([[:space:]].*)?[[:space:]](origin[[:space:]]+)?(HEAD:)?(refs/heads/)?main([[:space:]]|$)"
+  # destino main com qualquer origem: `main`, `HEAD:main`, `feature:main`, `x:refs/heads/main`
+  "push([[:space:]].*)?[[:space:]]([^[:space:]]*:)?(refs/heads/)?main([[:space:]]|$)"
   "push([[:space:]].*)?[[:space:]](--delete|-d)[[:space:]]"
-  "push([[:space:]].*)?[[:space:]]--tags"
+  "push([[:space:]].*)?[[:space:]]--(follow-)?tags"
+  # tag de versão (v1.2.3); `vendor-fix` passa
+  "push([[:space:]].*)?[[:space:]](refs/tags/)?v[0-9]"
   "reset[[:space:]]+(.*[[:space:]])?--hard"
   "clean[[:space:]]+(.*[[:space:]])?-[a-zA-Z]*f"
   "branch[[:space:]]+(.*[[:space:]])?-D"
@@ -36,8 +39,28 @@ PADROES=(
   "changeset[[:space:]]+(publish|version|tag)"
   "npm[[:space:]]+run[[:space:]]+(release|version-packages)"
   "gh[[:space:]]+workflow[[:space:]]+run"
-  "--add-label[[:space:]=]+[\"']?canary"
+  # label canary em qualquer posição de uma lista (`bug,canary`), no edit e no create
+  "gh[[:space:]].*(--add-label|--label|-l)[[:space:]=]+[\"']?([^[:space:]\"']*,)?canary([,\"'[:space:]]|$)"
 )
+
+bloquear() {
+  echo "BLOQUEADO: $1. Isso é do dono (Kalléo): peça o sim dele e deixe que ele rode." >&2
+  exit 2
+}
+
+# gh api: método e rota em qualquer ordem, com -X ou --method.
+if printf '%s' "$COMMAND" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)'; then
+  if printf '%s' "$COMMAND" | grep -qiE '(-X|--method)[[:space:]=]*["'"'"']?delete'; then
+    bloquear "DELETE pela API do GitHub"
+  fi
+  # proteção de branch e rulesets: só leitura explícita (-X GET, sem campos nem --input) passa
+  if printf '%s' "$COMMAND" | grep -qE '(/protection|rulesets)'; then
+    if ! printf '%s' "$COMMAND" | grep -qiE '(-X|--method)[[:space:]=]*["'"'"']?get([[:space:]"'"'"']|$)' \
+      || printf '%s' "$COMMAND" | grep -qE '[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)'; then
+      bloquear "mudança na proteção de branch ou nos rulesets"
+    fi
+  fi
+fi
 
 for padrao in "${PADROES[@]}"; do
   if printf '%s' "$COMMAND" | grep -qE -- "$padrao"; then

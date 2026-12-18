@@ -23,7 +23,10 @@ A evidência fica em `verify-evidencia/<branch>/` (ignorada pelo git):
 - `testes/*.log`: o log de cada etapa.
 
 O veredito é **APROVADO** só se todos os gates passam, todos os prints saem e todos os consumidores passam. O comando
-sai com código 0 só nesse caso.
+sai com código 0 só nesse caso. Com `--sem-gates` o melhor veredito é **PARCIAL**, que não vale como entrega.
+
+`--saida <pasta>` muda o destino. A pasta tem de estar vazia ou ser de uma rodada anterior (o verify deixa nela o
+arquivo `.verify-evidencia`); a raiz do repositório é recusada, e o verify só apaga o que ele mesmo escreve.
 
 ## Qual prova cada mudança pede
 
@@ -36,7 +39,9 @@ sai com código 0 só nesse caso.
 
 `--consumidores` faz `npm pack` do branch, clona o blog e o EstomaSysTech (repositórios públicos, clone raso numa pasta
 temporária), instala as dependências deles, troca o `@still-void/ui` pelo tarball e roda `typecheck` e `test` de cada
-um. Nada é publicado e nada é enviado aos repositórios dos apps. Isso substitui o canary como prova: o canary
+um. Nada é publicado e nada é enviado aos repositórios dos apps. O clone é temporário, mas os scripts e as
+dependências dos apps rodam com as permissões de quem chama o verify: rode numa máquina ou contêiner de trabalho,
+nunca onde há credencial que não pode vazar. Isso substitui o canary como prova: o canary
 (label `canary` ou workflow Snapshot) publica no npm e só sai com o sim do dono.
 
 ## Regras
@@ -54,11 +59,13 @@ um. Nada é publicado e nada é enviado aos repositórios dos apps. Isso substit
 - Node 22 (`.nvmrc`) e `npm ci` feito.
 - Os prints usam Chrome ou Chromium sem cabeça: `--chrome <caminho>`, a variável `CHROME`, o Chromium do Playwright
   (`npx playwright install chromium`) ou um Chrome do sistema. O Storybook é buildado (`npm run build-storybook`) e
-  servido localmente numa porta livre.
+  servido localmente em `127.0.0.1`, numa porta livre. O Chrome roda com sandbox; só como root o verify passa
+  `--no-sandbox`, porque o Chrome não abre sem ele.
 - `--consumidores` precisa de rede para clonar e instalar. O blog usa pnpm (chamado pelo `npx` na versão do
   `packageManager` dele); o EstomaSysTech usa npm.
 
 ## Relato
 
-Ao relatar a entrega, cite o veredito, cole o `RESUMO.md` no corpo do PR (os prints ficam na pasta local ou como
-anexo do PR) e, se algo falhou, a cauda do log. Não diga "pronto" sem o veredito APROVADO.
+Ao relatar a entrega, cite o veredito, cole o `RESUMO.md` no corpo do PR e, se algo falhou, a cauda do log. Os links
+dos prints no `RESUMO.md` apontam para a pasta local, que o git ignora: anexe as imagens no PR e troque os links pelos
+anexos, senão quem revisa não vê os prints. Não diga "pronto" sem o veredito APROVADO.

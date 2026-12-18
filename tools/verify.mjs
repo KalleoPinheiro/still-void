@@ -12,7 +12,8 @@
  *    instalado no blog e no EstomaSysTech, com o typecheck e os testes de cada um.
  *
  * A evidência fica em `verify-evidencia/<branch>/` (ignorada pelo git), com `RESUMO.md`
- * e `resultado.json`. O comando sai com código 0 só quando o veredito é APROVADO.
+ * e `resultado.json`. O comando sai com código 0 só quando o veredito é APROVADO; com
+ * `--sem-gates` o veredito é PARCIAL e o código, 1.
  *
  * Nada aqui publica no npm, aplica a label `canary` ou dispara workflow: a publicação
  * de canary é decisão do dono.
@@ -74,10 +75,10 @@ export function parseArgs(argv) {
       if (v === undefined || v.startsWith('--')) throw new Error(`${arg} precisa de um valor`);
       return v;
     };
-    if (arg === '--stories') opcoes.stories = lista(valor());
+    if (arg === '--stories') opcoes.stories = listaNaoVazia(arg, valor());
     else if (arg === '--consumidores') {
       const proximo = argv[i + 1];
-      opcoes.consumidores = proximo && !proximo.startsWith('--') ? lista(valor()) : Object.keys(CONSUMIDORES);
+      opcoes.consumidores = proximo !== undefined && !proximo.startsWith('--') ? listaNaoVazia(arg, valor()) : Object.keys(CONSUMIDORES);
     } else if (arg === '--sem-gates') opcoes.semGates = true;
     else if (arg === '--saida') opcoes.saida = valor();
     else if (arg === '--chrome') opcoes.chrome = valor();
@@ -90,6 +91,17 @@ export function parseArgs(argv) {
     }
   }
   return opcoes;
+}
+
+/**
+ * Opção presente com valor que vira lista vazia (`--stories ,`) é erro, não "sem a prova".
+ * @param {string} opcao
+ * @param {string} texto
+ */
+function listaNaoVazia(opcao, texto) {
+  const itens = lista(texto);
+  if (itens.length === 0) throw new Error(`${opcao} recebeu uma lista vazia`);
+  return itens;
 }
 
 /** @param {string} texto */
@@ -218,6 +230,31 @@ function servir(/** @type {string} */ pasta) {
   });
 }
 
+/**
+ * Roda o Chrome sem bloquear o event loop e devolve o stderr. Mata o processo após `limite` ms.
+ * @param {string} chrome
+ * @param {string[]} args
+ * @param {number} [limite]
+ * @returns {Promise<string>}
+ */
+export function capturar(chrome, args, limite = 60_000) {
+  return new Promise((resolver) => {
+    const filho = spawn(chrome, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+    let stderr = '';
+    filho.stderr.on('data', (d) => (stderr += d));
+    const relogio = setTimeout(() => filho.kill('SIGKILL'), limite);
+    const fim = () => {
+      clearTimeout(relogio);
+      resolver(stderr);
+    };
+    filho.on('error', (erro) => {
+      stderr += String(erro);
+      fim();
+    });
+    filho.on('close', fim);
+  });
+}
+
 async function provarStories(/** @type {ReturnType<typeof parseArgs>} */ opcoes, /** @type {string} */ saida) {
   const resultado = { ok: false, prints: /** @type {{ story: string, modo: string, largura: number, arquivo: string }[]} */ ([]), erro: '' };
   const logs = join(saida, 'testes');
@@ -247,23 +284,20 @@ async function provarStories(/** @type {ReturnType<typeof parseArgs>} */ opcoes,
         for (const { largura, altura } of LARGURAS) {
           const arquivo = join(pastaPrints, `${id}__${modo}__${largura}.png`);
           const alvo = `${url}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=mode:${modo}`;
-          const r = spawnSync(
-            chrome,
-            [
-              '--headless=new',
-              '--no-sandbox',
-              '--disable-gpu',
-              '--hide-scrollbars',
-              '--force-device-scale-factor=1',
-              `--window-size=${largura},${altura}`,
-              '--virtual-time-budget=8000',
-              `--screenshot=${arquivo}`,
-              alvo,
-            ],
-            { encoding: 'utf-8', timeout: 60_000 },
-          );
+          // Assíncrono: o servidor estático roda neste mesmo processo e precisa responder ao Chrome.
+          const r = await capturar(chrome, [
+            '--headless=new',
+            ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
+            '--disable-gpu',
+            '--hide-scrollbars',
+            '--force-device-scale-factor=1',
+            `--window-size=${largura},${altura}`,
+            '--virtual-time-budget=8000',
+            `--screenshot=${arquivo}`,
+            alvo,
+          ]);
           if (!existsSync(arquivo)) {
-            resultado.erro = `print falhou em ${id} (${modo}, ${largura}px): ${(r.stderr || '').trim().split('\n').slice(-3).join(' ')}`;
+            resultado.erro = `print falhou em ${id} (${modo}, ${largura}px): ${r.trim().split('\n').slice(-3).join(' ')}`;
             return resultado;
           }
           resultado.prints.push({ story: id, modo, largura, arquivo: relative(saida, arquivo) });
@@ -323,8 +357,10 @@ async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {stri
 
 /** @param {object} r */
 export function resumo(r) {
-  const { veredito, branch, gates, stories, consumidores, data } = /** @type {any} */ (r);
+  const { veredito, branch, gates, stories, consumidores, data, parcial } = /** @type {any} */ (r);
   const linhas = [`# verify — ${branch}`, '', `**Veredito: ${veredito}** (${data})`, ''];
+  if (parcial) linhas.push('Rodada parcial: os gates do CI foram pulados (`--sem-gates`). Não vale como entrega.', '');
+  if (stories?.prints.length) linhas.push('Os prints abaixo apontam para arquivos locais: anexe as imagens no PR.', '');
   if (gates.length > 0) {
     linhas.push('## Gates do CI', '', '| Gate | Resultado | Tempo | Log |', '| --- | --- | --- | --- |');
     for (const g of gates) linhas.push(`| ${g.rotulo} | ${g.ok ? 'ok' : 'FALHOU'} | ${g.segundos}s | ${g.log} |`);
@@ -350,10 +386,34 @@ const AJUDA = `Uso: npm run verify -- [opções]
 
   --stories <ids>          prints das stories (id ou componente, separados por vírgula) em 360/1280, dark/light
   --consumidores [nomes]   instala o pacote do branch (npm pack) no blog e no estomasystech e roda typecheck e testes
-  --sem-gates              pula os gates do CI (só enquanto ajusta prints ou consumidores)
-  --saida <pasta>          pasta da evidência (padrão verify-evidencia/<branch>)
+  --sem-gates              pula os gates do CI (só enquanto ajusta prints ou consumidores; o veredito vira PARCIAL)
+  --saida <pasta>          pasta da evidência (padrão verify-evidencia/<branch>); vazia ou de uma rodada anterior
   --chrome <caminho>       Chrome/Chromium para os prints (ou a variável CHROME)
 `;
+
+const MARCA = '.verify-evidencia';
+const PROPRIOS = [MARCA, 'RESUMO.md', 'resultado.json', 'prints', 'testes'];
+
+/**
+ * Prepara a pasta da evidência sem apagar nada que não seja do verify: recusa a raiz do repo
+ * (ou uma pasta acima dela) e pasta com conteúdo que não tenha a marca de uma rodada anterior.
+ * Mesmo numa pasta marcada, só apaga o que o verify escreve.
+ * @param {string} saida caminho absoluto
+ */
+export function prepararSaida(saida) {
+  if (saida === ROOT || ROOT.startsWith(saida + sep) || saida === sep) {
+    throw new Error(`--saida não pode ser a raiz do repositório nem uma pasta acima dela: ${saida}`);
+  }
+  if (existsSync(saida)) {
+    if (!statSync(saida).isDirectory()) throw new Error(`--saida aponta para um arquivo: ${saida}`);
+    if (readdirSync(saida).length > 0 && !existsSync(join(saida, MARCA))) {
+      throw new Error(`--saida já tem arquivos que não são do verify; escolha uma pasta vazia: ${saida}`);
+    }
+    for (const nome of PROPRIOS) rmSync(join(saida, nome), { recursive: true, force: true });
+  }
+  mkdirSync(join(saida, 'testes'), { recursive: true });
+  writeFileSync(join(saida, MARCA), 'Pasta de evidência do npm run verify. O verify apaga só o que ele mesmo escreve aqui.\n');
+}
 
 async function main() {
   const opcoes = parseArgs(process.argv.slice(2));
@@ -363,8 +423,7 @@ async function main() {
   }
   const branch = branchAtual();
   const saida = resolve(ROOT, opcoes.saida ?? join('verify-evidencia', branch));
-  rmSync(saida, { recursive: true, force: true });
-  mkdirSync(join(saida, 'testes'), { recursive: true });
+  prepararSaida(saida);
   console.log(`verify em ${relative(ROOT, saida)}`);
 
   const gates = [];
@@ -377,9 +436,11 @@ async function main() {
   const stories = opcoes.stories.length > 0 ? await provarStories(opcoes, saida) : null;
   const consumidores = opcoes.consumidores.length > 0 ? await provarConsumidores(opcoes.consumidores, saida) : null;
 
-  const aprovado = gates.every((g) => g.ok) && (stories?.ok ?? true) && (consumidores?.every((c) => c.ok) ?? true) && !(opcoes.semGates && !stories && !consumidores);
+  const passou = gates.every((g) => g.ok) && (stories?.ok ?? true) && (consumidores?.every((c) => c.ok) ?? true);
+  // Sem os gates não há APROVADO: o melhor que uma rodada parcial consegue é PARCIAL.
+  const veredito = !passou ? 'REPROVADO' : opcoes.semGates ? 'PARCIAL' : 'APROVADO';
   const resultado = {
-    veredito: aprovado ? 'APROVADO' : 'REPROVADO',
+    veredito,
     branch,
     data: new Date().toISOString(),
     parcial: opcoes.semGates,
@@ -389,8 +450,8 @@ async function main() {
   };
   writeFileSync(join(saida, 'resultado.json'), `${JSON.stringify(resultado, null, 2)}\n`);
   writeFileSync(join(saida, 'RESUMO.md'), `${resumo(resultado)}\n`);
-  console.log(`\nVeredito: ${resultado.veredito}${opcoes.semGates ? ' (parcial: gates pulados)' : ''}. Resumo em ${relative(ROOT, join(saida, 'RESUMO.md'))}`);
-  return aprovado && !opcoes.semGates ? 0 : 1;
+  console.log(`\nVeredito: ${veredito}. Resumo em ${relative(ROOT, join(saida, 'RESUMO.md'))}`);
+  return veredito === 'APROVADO' ? 0 : 1;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
