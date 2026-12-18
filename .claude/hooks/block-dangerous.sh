@@ -15,12 +15,40 @@ if [[ $? -ne 0 ]]; then
   echo "BLOQUEADO: não consegui ler o comando do hook (JSON malformado)." >&2
   exit 2
 fi
-# Aspas não mudam o que o shell executa (`"HEAD:main"` é `HEAD:main`): compara sem elas.
-# Fica mais estrito com texto entre aspas que cita um padrão (`-m "push to main"`).
-COMMAND=$(printf '%s' "$COMMAND" | tr -d "\"'")
-# Um comando por linha (`a && b; c | d` vira três linhas): o `$` dos padrões casa no fim de cada
-# comando, então `push origin main; echo ok` e `--add-label bug,canary; echo` também são barrados.
-SEGMENTOS=$(printf '%s\n' "$COMMAND" | sed -E 's/(&&|\|\||;|\||&)/\n/g')
+# Um comando por linha (`a && b; c | d` vira três linhas), separando só nos operadores fora de
+# aspas: o `$` dos padrões casa no fim de cada comando, então `push origin main; echo ok` é barrado,
+# e `--title "a; b" --label bug,canary` continua um comando só. Depois tira as aspas, que não mudam
+# o que o shell executa (`"HEAD:main"` é `HEAD:main`); fica mais estrito com texto entre aspas que
+# cita um padrão (`-m "push to main"`).
+SEGMENTOS=$(printf '%s' "$COMMAND" | python3 -c '
+import sys
+texto, saida, aspa, i = sys.stdin.read(), [], None, 0
+while i < len(texto):
+    c = texto[i]
+    if aspa:
+        if c == aspa:
+            aspa = None
+        elif c == "\\" and aspa == "\"" and i + 1 < len(texto):
+            i += 1
+            saida.append(texto[i])
+        else:
+            saida.append(c)
+    elif c in "\"\x27":
+        aspa = c
+    elif c == "\\" and i + 1 < len(texto):
+        i += 1
+        saida.append(texto[i])
+    elif c in ";&|\n":
+        saida.append("\n")
+    else:
+        saida.append(c)
+    i += 1
+print("".join(saida))
+' 2>/dev/null)
+if [[ $? -ne 0 ]]; then
+  echo "BLOQUEADO: não consegui separar o comando em partes." >&2
+  exit 2
+fi
 
 PADROES=(
   # git destrutivo ou na main
