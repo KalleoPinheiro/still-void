@@ -19,7 +19,19 @@
  * de canary é decisão do dono.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { delimiter, extname, join, relative, resolve, sep } from 'node:path';
@@ -142,7 +154,13 @@ function rodar(rotulo, cmd, args, { cwd, log, env }) {
   const inicio = Date.now();
   process.stdout.write(`  ${rotulo}… `);
   // A rodada anterior teve os seus logs apagados; o que ainda existe aqui é de outra pessoa e fica.
-  if (existsSync(log)) {
+  // `wx` cria o log de forma atômica e falha se ele já existe, sem janela entre checar e gravar.
+  /** @type {number} */
+  let fd;
+  try {
+    fd = openSync(log, 'wx');
+  } catch (e) {
+    if (/** @type {NodeJS.ErrnoException} */ (e).code !== 'EEXIST') throw e;
     const erro = `o log ${log} já existe e não é desta rodada; mova o arquivo ou use outra --saida`;
     process.stdout.write(`FALHOU (${erro})\n`);
     return Promise.resolve({ rotulo, ok: false, codigo: null, segundos: 0, log, erro });
@@ -153,8 +171,13 @@ function rodar(rotulo, cmd, args, { cwd, log, env }) {
     const partes = [];
     filho.stdout.on('data', (d) => partes.push(d));
     filho.stderr.on('data', (d) => partes.push(d));
+    let terminou = false;
     const fim = (/** @type {number | null} */ codigo) => {
-      writeFileSync(log, Buffer.concat(partes));
+      // `error` e `close` podem chegar os dois: grava e fecha o log uma vez só.
+      if (terminou) return;
+      terminou = true;
+      writeFileSync(fd, Buffer.concat(partes));
+      closeSync(fd);
       const segundos = Math.round((Date.now() - inicio) / 100) / 10;
       const ok = codigo === 0;
       process.stdout.write(`${ok ? 'ok' : 'FALHOU'} (${segundos}s)\n`);
@@ -345,13 +368,15 @@ async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {stri
   try {
     const pack = spawnSync('npm', ['pack', '--json', '--pack-destination', trabalho], { cwd: ROOT, encoding: 'utf-8' });
     if (pack.status !== 0) {
-      // Um npm-pack.log que já existe é de fora desta rodada: fica como está, e a saída vai só para o erro.
-      const log = join(logs, 'npm-pack.log');
-      if (existsSync(log)) {
-        const cauda = `${pack.stdout}\n${pack.stderr}`.trim().split('\n').slice(-3).join(' ');
+      // Um npm-pack.log que já existe é de fora desta rodada: `wx` não o sobrescreve, e a saída vai só para o erro.
+      const saidaPack = `${pack.stdout}\n${pack.stderr}`;
+      try {
+        writeFileSync(join(logs, 'npm-pack.log'), saidaPack, { flag: 'wx' });
+      } catch (e) {
+        if (/** @type {NodeJS.ErrnoException} */ (e).code !== 'EEXIST') throw e;
+        const cauda = saidaPack.trim().split('\n').slice(-3).join(' ');
         return [{ consumidor: 'npm pack', ok: false, etapas: [], erro: `npm pack falhou (testes/npm-pack.log já existe e não é desta rodada): ${cauda}` }];
       }
-      writeFileSync(log, `${pack.stdout}\n${pack.stderr}`);
       return [{ consumidor: 'npm pack', ok: false, etapas: [], erro: 'npm pack falhou (log em testes/npm-pack.log)' }];
     }
     const tarball = join(trabalho, JSON.parse(pack.stdout)[0].filename);
