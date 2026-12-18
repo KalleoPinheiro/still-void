@@ -17,7 +17,8 @@ npm run verify -- --stories field --consumidores blog # combinações valem
 
 A evidência fica em `verify-evidencia/<branch>/` (ignorada pelo git):
 
-- `RESUMO.md`: veredito, tabela de gates, prints e tabela dos consumidores. É o que vai no PR.
+- `RESUMO.md`: veredito, commit testado (e se havia mudança não commitada), tabela de gates, prints e tabela dos
+  consumidores. É o que vai no PR; o commit dele tem de ser o head do PR.
 - `resultado.json`: o mesmo em dados.
 - `prints/<story>__<modo>__<largura>.png`: cada story em 360 e 1280 px, nos modos dark e light.
 - `testes/*.log`: o log de cada etapa.

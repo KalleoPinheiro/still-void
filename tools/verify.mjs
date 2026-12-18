@@ -19,7 +19,7 @@
  * de canary é decisão do dono.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { delimiter, extname, join, relative, resolve, sep } from 'node:path';
@@ -165,6 +165,13 @@ function rodar(rotulo, cmd, args, { cwd, log, env }) {
 function branchAtual() {
   const r = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: ROOT, encoding: 'utf-8' });
   return (r.stdout || 'sem-branch').trim().replace(/[^\w.-]+/g, '-');
+}
+
+/** Commit testado e se a árvore tinha mudança fora dele, para a evidência dizer o que foi provado. */
+function commitAtual() {
+  const sha = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf-8' }).stdout?.trim() || 'desconhecido';
+  const status = spawnSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf-8' });
+  return { sha, arvoreLimpa: status.status === 0 && status.stdout.trim() === '' };
 }
 
 /**
@@ -321,8 +328,8 @@ async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {stri
       return [{ consumidor: 'npm pack', ok: false, etapas: [], erro: 'build antes do npm pack falhou (log em testes/build-pack.log)' }];
     }
   }
-  const trabalho = join(tmpdir(), `still-void-verify-${process.pid}`);
-  mkdirSync(trabalho, { recursive: true });
+  // Pasta nova e exclusiva (mkdtemp, modo 0700): nada de caminho previsível que outro usuário possa preparar.
+  const trabalho = mkdtempSync(join(tmpdir(), 'still-void-verify-'));
   const resultados = [];
   try {
     const pack = spawnSync('npm', ['pack', '--json', '--pack-destination', trabalho], { cwd: ROOT, encoding: 'utf-8' });
@@ -364,8 +371,11 @@ async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {stri
 
 /** @param {object} r */
 export function resumo(r) {
-  const { veredito, branch, gates, stories, consumidores, data, parcial } = /** @type {any} */ (r);
+  const { veredito, branch, commit, arvoreLimpa, gates, stories, consumidores, data, parcial } = /** @type {any} */ (r);
   const linhas = [`# verify — ${branch}`, '', `**Veredito: ${veredito}** (${data})`, ''];
+  if (commit) {
+    linhas.push(`Commit testado: \`${commit}\`${arvoreLimpa ? '' : ', com mudanças não commitadas (a evidência não corresponde só a ele)'}.`, '');
+  }
   if (parcial) linhas.push('Rodada parcial: os gates do CI foram pulados (`--sem-gates`). Não vale como entrega.', '');
   if (stories?.prints.length) linhas.push('Os prints abaixo apontam para arquivos locais: anexe as imagens no PR.', '');
   if (gates.length > 0) {
@@ -430,6 +440,7 @@ async function main() {
     return 0;
   }
   const branch = branchAtual();
+  const commit = commitAtual();
   const saida = resolve(ROOT, opcoes.saida ?? join('verify-evidencia', branch));
   prepararSaida(saida);
   console.log(`verify em ${relative(ROOT, saida)}`);
@@ -450,6 +461,8 @@ async function main() {
   const resultado = {
     veredito,
     branch,
+    commit: commit.sha,
+    arvoreLimpa: commit.arvoreLimpa,
     data: new Date().toISOString(),
     parcial: opcoes.semGates,
     gates,

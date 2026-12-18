@@ -78,3 +78,7 @@ cada `gh api` por vez, antes de cada `Bash`. Juntos barram:
 
 Só o `release.yml` e o `snapshot.yml` publicam, pelo Trusted Publishing. Se o trabalho precisar de um desses passos,
 peça ao dono.
+
+Esses guardas pegam engano, não são fronteira de segurança: olham só o texto do comando, então um `git push` sem
+destino que a configuração do git manda para a `main` passa por eles. Quem garante a `main` é a proteção de branch no
+GitHub; o agente sempre empurra com o branch de destino escrito (`git push -u origin <branch>`).
