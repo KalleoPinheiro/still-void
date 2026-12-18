@@ -410,12 +410,15 @@ const AJUDA = `Uso: npm run verify -- [opções]
 `;
 
 const MARCA = '.verify-evidencia';
-const PROPRIOS = [MARCA, 'RESUMO.md', 'resultado.json', 'prints', 'testes'];
+const ARQUIVOS_PROPRIOS = [MARCA, 'RESUMO.md', 'resultado.json'];
+/** Pastas do verify e a única extensão que ele grava em cada uma. */
+const PASTAS_PROPRIAS = { prints: '.png', testes: '.log' };
 
 /**
  * Prepara a pasta da evidência sem apagar nada que não seja do verify: recusa a raiz do repo
  * (ou uma pasta acima dela) e pasta com conteúdo que não tenha a marca de uma rodada anterior.
- * Mesmo numa pasta marcada, só apaga o que o verify escreve.
+ * Mesmo numa pasta marcada, só apaga o que o verify escreve: em `prints/` e `testes/` apaga só os
+ * `.png` e `.log` soltos e recusa a pasta inteira, antes de apagar qualquer coisa, se achar outro arquivo.
  * @param {string} saida caminho absoluto
  */
 export function prepararSaida(saida) {
@@ -427,7 +430,20 @@ export function prepararSaida(saida) {
     if (readdirSync(saida).length > 0 && !existsSync(join(saida, MARCA))) {
       throw new Error(`--saida já tem arquivos que não são do verify; escolha uma pasta vazia: ${saida}`);
     }
-    for (const nome of PROPRIOS) rmSync(join(saida, nome), { recursive: true, force: true });
+    const apagar = [];
+    for (const [pasta, extensao] of Object.entries(PASTAS_PROPRIAS)) {
+      const caminho = join(saida, pasta);
+      if (!existsSync(caminho)) continue;
+      if (!statSync(caminho).isDirectory()) throw new Error(`--saida tem um arquivo ${pasta} que não é do verify: ${caminho}`);
+      const entradas = readdirSync(caminho, { withFileTypes: true });
+      const alheias = entradas.filter((e) => !e.isFile() || !e.name.endsWith(extensao)).map((e) => e.name);
+      if (alheias.length > 0) {
+        throw new Error(`--saida tem em ${pasta}/ arquivos que não são do verify (${alheias.join(', ')}); mova-os ou escolha outra pasta: ${saida}`);
+      }
+      apagar.push(...entradas.map((e) => join(caminho, e.name)));
+    }
+    for (const arquivo of apagar) rmSync(arquivo, { force: true });
+    for (const nome of ARQUIVOS_PROPRIOS) rmSync(join(saida, nome), { force: true });
   }
   mkdirSync(join(saida, 'testes'), { recursive: true });
   writeFileSync(join(saida, MARCA), 'Pasta de evidência do npm run verify. O verify apaga só o que ele mesmo escreve aqui.\n');
