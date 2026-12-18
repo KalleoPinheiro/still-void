@@ -10,12 +10,12 @@ Updated 2026-12-18. Still Void is one of the owner's products orchestrated in a 
 workspace ("Task board", slug `estomasystech`) with **one team: Dev (key `DEV`)** — issue IDs
 are `DEV-N`.
 
-- Linear project for this repo: **Design System**, under the initiative **Produtos próprios**
+- Linear project for this repo: **still-void**, under the initiative **Produtos próprios**
   (together with `estomasystech`). Sibling project: `Blog` (initiative **Presença e conteúdo**).
-- Every task for this repo carries labels `repo:design-system` and a `tipo:*` label
+- Every task for this repo carries labels `repo:still-void` and a `tipo:*` label
   (`tipo:bug`, `tipo:feature`, `tipo:chore`, `tipo:conteudo`, `tipo:pesquisa`).
 - GitHub Issues sync: this repo is one-way on creation (GitHub → Linear); updates sync both ways.
-  The team's default/two-way repo is `estomasystech`, so open design-system issues **here on
+  The team's default/two-way repo is `estomasystech`, so open still-void issues **here on
   GitHub** — they appear in Linear automatically. Do not create tasks directly in Linear
   expecting a GitHub mirror in this repo.
 - Branches/PRs reference the Linear issue ID (e.g. `dev-123-slug`, `Fixes DEV-123`).
