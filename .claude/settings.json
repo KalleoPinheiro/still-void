@@ -1,0 +1,92 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main*)",
+      "Bash(git push *refs/heads/main*)",
+      "Bash(git push * --delete *)",
+      "Bash(git push * -d *)",
+      "Bash(git push --delete *)",
+      "Bash(git push -d *)",
+      "Bash(git push * --tags*)",
+      "Bash(git push * --follow-tags*)",
+      "Bash(git *--no-verify*)",
+      "Bash(git *--no-gpg-sign*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset * --hard*)",
+      "Bash(git clean -f*)",
+      "Bash(git clean * -f*)",
+      "Bash(git branch -D *)",
+      "Bash(git checkout .)",
+      "Bash(git checkout -- .)",
+      "Bash(git restore .)",
+      "Bash(git restore -- .)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -Rf *)",
+      "Bash(rm -r -f *)",
+      "Bash(rm -f -r *)",
+      "Bash(sudo rm *)",
+      "Bash(npm publish*)",
+      "Bash(npm unpublish*)",
+      "Bash(npm deprecate*)",
+      "Bash(npm dist-tag*)",
+      "Bash(npm run release*)",
+      "Bash(npm run version-packages*)",
+      "Bash(npx changeset publish*)",
+      "Bash(npx changeset version*)",
+      "Bash(npx changeset tag*)",
+      "Bash(changeset publish*)",
+      "Bash(gh workflow run*)",
+      "Bash(gh release *)",
+      "Bash(gh pr edit * --add-label canary)",
+      "Bash(gh pr edit * --add-label canary *)",
+      "Bash(gh pr edit * --add-label canary,*)",
+      "Bash(gh pr edit * --add-label=canary)",
+      "Bash(gh pr edit * --add-label=canary *)",
+      "Bash(gh pr edit * --add-label=canary,*)",
+      "Bash(gh pr create * --label canary)",
+      "Bash(gh pr create * --label canary *)",
+      "Bash(gh pr create * --label canary,*)",
+      "Bash(gh pr create * --label=canary)",
+      "Bash(gh pr create * --label=canary *)",
+      "Bash(gh pr create * --label=canary,*)",
+      "Bash(gh repo delete*)",
+      "Bash(gh repo edit*)",
+      "Bash(gh api *-X DELETE*)",
+      "Bash(gh api *--method DELETE*)",
+      "Bash(gh api *--method=DELETE*)",
+      "Bash(gh api *protection* -X P*)",
+      "Bash(gh api *-X P*protection*)",
+      "Bash(gh api *protection* --method P*)",
+      "Bash(gh api *--method P*protection*)",
+      "Bash(gh api *protection* --method=P*)",
+      "Bash(gh api *--method=P*protection*)",
+      "Bash(gh api *rulesets* -X P*)",
+      "Bash(gh api *-X P*rulesets*)",
+      "Bash(gh api *rulesets* --method P*)",
+      "Bash(gh api *--method P*rulesets*)",
+      "Bash(gh api *rulesets* --method=P*)",
+      "Bash(gh api *--method=P*rulesets*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-dangerous.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

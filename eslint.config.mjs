@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/', 'coverage/', 'storybook-static/', 'node_modules/', '.ai-jail/', '.impeccable/'],
+    ignores: ['dist/', 'coverage/', 'storybook-static/', 'node_modules/', '.ai-jail/', '.impeccable/', 'verify-evidencia/'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -51,7 +51,7 @@ export default tseslint.config(
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.{ts,mjs}', '.storybook/**/*.{ts,tsx}'],
+    files: ['scripts/**/*.mjs', 'tools/**/*.mjs', '*.config.{ts,mjs}', '.storybook/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.node },
   },
   {

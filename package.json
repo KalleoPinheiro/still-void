@@ -105,7 +105,8 @@
     "release": "npm run build && changeset publish",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "check:treeshake": "node scripts/check-treeshake.mjs"
+    "check:treeshake": "node scripts/check-treeshake.mjs",
+    "verify": "node tools/verify.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
