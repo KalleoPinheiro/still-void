@@ -18,10 +18,10 @@
  * de canary é decisão do dono.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { extname, join, relative, resolve, sep } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { delimiter, extname, join, relative, resolve, sep } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -155,20 +155,28 @@ function branchAtual() {
   return (r.stdout || 'sem-branch').trim().replace(/[^\w.-]+/g, '-');
 }
 
-/** Chrome ou Chromium: `--chrome`, `CHROME`, o Chromium do Playwright ou um do sistema. */
-function acharChrome(/** @type {string | null} */ explicito) {
+/**
+ * Chrome ou Chromium: `--chrome`, `CHROME`, o Chromium do Playwright ou um do sistema.
+ * Procura só com o sistema de arquivos, sem shell, para que nenhum caminho vire comando.
+ */
+export function acharChrome(/** @type {string | null} */ explicito) {
   const candidatos = [explicito, process.env.CHROME];
-  const playwright = join(process.env.PLAYWRIGHT_BROWSERS_PATH || join(process.env.HOME || '', '.cache', 'ms-playwright'));
+  const playwright = process.env.PLAYWRIGHT_BROWSERS_PATH || join(homedir(), '.cache', 'ms-playwright');
   if (existsSync(playwright)) {
-    const r = spawnSync('sh', ['-c', `ls -d "${playwright}"/chromium-*/chrome-linux*/chrome 2>/dev/null | sort | tail -1`], { encoding: 'utf-8' });
-    candidatos.push(r.stdout.trim() || null);
+    const versoes = readdirSync(playwright)
+      .filter((d) => d.startsWith('chromium-'))
+      .sort()
+      .reverse();
+    for (const versao of versoes) {
+      for (const plataforma of ['chrome-linux', 'chrome-linux64']) candidatos.push(join(playwright, versao, plataforma, 'chrome'));
+    }
   }
-  for (const nome of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
-    const r = spawnSync('sh', ['-c', `command -v ${nome}`], { encoding: 'utf-8' });
-    candidatos.push(r.stdout.trim() || null);
+  const nomes = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
+  for (const pasta of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
+    for (const nome of nomes) candidatos.push(join(pasta, nome));
   }
   candidatos.push('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
-  return candidatos.find((c) => c && existsSync(c)) ?? null;
+  return candidatos.find((c) => c && existsSync(c) && statSync(c).isFile()) ?? null;
 }
 
 const TIPOS = {
