@@ -38,7 +38,7 @@ Vale para qualquer LLM: o `AGENTS.md` manda ler este arquivo. Detalhe e passo a 
 - **Decisão de gosto ou de produto é do dono.** *Port, don't redesign*: valor de token, nome de classe ou variável e bump major são decisões do Kalléo; leve as opções com a recomendação.
 - **Eventos, não lembretes.** Acompanhe PR e CI pelos eventos do GitHub (assinatura de atividade do PR, webhook), nunca por `sleep`, laço de consulta ou lembrete periódico.
 - **Merge só com CI verde e o sim do dono.** Nada vai direto para a `main`. O PR `chore: version packages` publica no npm ao entrar: esse merge é sempre do Kalléo. Canary (label `canary` ou o workflow Snapshot) também publica: só com o sim dele.
-- **Tasks no Linear.** A fila mora no Linear, time Dev, projeto Design System. A task nasce como issue no GitHub deste repo; branch e PR citam o `DEV-N`.
+- **Tasks no Linear.** A fila mora no Linear, time Dev, projeto still-void. A task nasce como issue no GitHub deste repo; branch e PR citam o `DEV-N`.
 - **O que estava faltando?** Quando algo falhar ou travar, proponha virar regra: lint, teste de contrato em `tests/`, skill, ou lição em `.specs/LESSONS.md`.
 
 As regras deny de `.claude/settings.json` e o hook `.claude/hooks/block-dangerous.sh` barram push na `main`, force push, `reset --hard`, publicação no npm e disparo de workflow. Não contorne: peça ao dono.

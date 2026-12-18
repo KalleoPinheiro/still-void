@@ -26,7 +26,7 @@ Nada de segredo, token ou credencial em task, issue, PR ou doc: o repositório �
 
 ## 2. Tasks no Linear
 
-O fluxo comum aos repositórios do dono (workspace, time Dev, projeto Design System, labels, sincronização e cycles)
+O fluxo comum aos repositórios do dono (workspace, time Dev, projeto still-void, labels, sincronização e cycles)
 está no [`AGENTS.md`](../../AGENTS.md). Esta seção só diz como uma task deste repo anda por ele.
 
 ### Estados no time Dev
@@ -44,7 +44,7 @@ está no [`AGENTS.md`](../../AGENTS.md). Esta seção só diz como uma task dest
 ### Ciclo de uma task
 
 1. **Criar.** Abra a issue no GitHub deste repo, com título que um consumidor da biblioteca entende. Ela aparece no
-   Linear (time Dev); lá ela ganha o projeto Design System e as labels `repo:design-system` e `tipo:*`. Antes,
+   Linear (time Dev); lá ela ganha o projeto still-void e as labels `repo:still-void` e `tipo:*`. Antes,
    procure se já existe. Task criada direto no Linear não ganha espelho aqui.
 2. **Pegar.** Confira que ninguém está nela, mova para "Em andamento" e comente `Assumida: <agente>, branch <nome>`.
 3. **Branch e PR.** Branch com o id da task (por exemplo `dev-123-<slug>`). No corpo do PR, `Fixes DEV-N` e
