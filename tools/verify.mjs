@@ -411,15 +411,43 @@ const AJUDA = `Uso: npm run verify -- [opções]
 
 const MARCA = '.verify-evidencia';
 const ARQUIVOS_PROPRIOS = [MARCA, 'RESUMO.md', 'resultado.json'];
-/** Pastas do verify e a única extensão que ele grava em cada uma. */
-const PASTAS_PROPRIAS = { prints: '.png', testes: '.log' };
+const PASTAS_PROPRIAS = ['prints', 'testes'];
+const NOTA_MARCA = 'Pasta de evidência do npm run verify. O verify apaga só os arquivos listados aqui.';
+
+/** Arquivos que existem agora em `prints/` e `testes/`, relativos à pasta da evidência. */
+function arquivosProprios(saida) {
+  const lista = [];
+  for (const pasta of PASTAS_PROPRIAS) {
+    const caminho = join(saida, pasta);
+    if (!existsSync(caminho) || !statSync(caminho).isDirectory()) continue;
+    for (const e of readdirSync(caminho, { withFileTypes: true })) if (e.isFile()) lista.push(`${pasta}/${e.name}`);
+  }
+  return lista;
+}
+
+/** Lê da marca a lista de arquivos que a rodada anterior gravou; marca antiga ou ilegível vale lista vazia. */
+function lerMarca(saida) {
+  try {
+    const { arquivos } = JSON.parse(readFileSync(join(saida, MARCA), 'utf8'));
+    if (!Array.isArray(arquivos)) return [];
+    // só nomes simples dentro de prints/ ou testes/: nada de `..`, subpasta ou caminho absoluto
+    return arquivos.filter((a) => typeof a === 'string' && /^(prints|testes)\/[^/\\]+$/.test(a) && !a.endsWith('/..') && !a.endsWith('/.'));
+  } catch {
+    return [];
+  }
+}
+
+function escreverMarca(saida, arquivos) {
+  writeFileSync(join(saida, MARCA), `${JSON.stringify({ nota: NOTA_MARCA, arquivos }, null, 2)}\n`);
+}
 
 /**
  * Prepara a pasta da evidência sem apagar nada que não seja do verify: recusa a raiz do repo
  * (ou uma pasta acima dela) e pasta com conteúdo que não tenha a marca de uma rodada anterior.
- * Mesmo numa pasta marcada, só apaga o que o verify escreve: em `prints/` e `testes/` apaga só os
- * `.png` e `.log` soltos e recusa a pasta inteira, antes de apagar qualquer coisa, se achar outro arquivo.
+ * Numa pasta marcada, apaga só os arquivos que a marca lista (os que a rodada anterior gravou)
+ * e os três arquivos da raiz; o que mais estiver em `prints/` e `testes/` fica.
  * @param {string} saida caminho absoluto
+ * @returns {Set<string>} arquivos que já estavam em `prints/` e `testes/` e não são desta rodada
  */
 export function prepararSaida(saida) {
   if (saida === ROOT || ROOT.startsWith(saida + sep) || saida === sep) {
@@ -430,23 +458,28 @@ export function prepararSaida(saida) {
     if (readdirSync(saida).length > 0 && !existsSync(join(saida, MARCA))) {
       throw new Error(`--saida já tem arquivos que não são do verify; escolha uma pasta vazia: ${saida}`);
     }
-    const apagar = [];
-    for (const [pasta, extensao] of Object.entries(PASTAS_PROPRIAS)) {
-      const caminho = join(saida, pasta);
-      if (!existsSync(caminho)) continue;
-      if (!statSync(caminho).isDirectory()) throw new Error(`--saida tem um arquivo ${pasta} que não é do verify: ${caminho}`);
-      const entradas = readdirSync(caminho, { withFileTypes: true });
-      const alheias = entradas.filter((e) => !e.isFile() || !e.name.endsWith(extensao)).map((e) => e.name);
-      if (alheias.length > 0) {
-        throw new Error(`--saida tem em ${pasta}/ arquivos que não são do verify (${alheias.join(', ')}); mova-os ou escolha outra pasta: ${saida}`);
-      }
-      apagar.push(...entradas.map((e) => join(caminho, e.name)));
+    for (const relativo of lerMarca(saida)) {
+      const caminho = join(saida, relativo);
+      if (existsSync(caminho) && statSync(caminho).isFile()) rmSync(caminho, { force: true });
     }
-    for (const arquivo of apagar) rmSync(arquivo, { force: true });
-    for (const nome of ARQUIVOS_PROPRIOS) rmSync(join(saida, nome), { force: true });
+    for (const nome of ARQUIVOS_PROPRIOS) {
+      const caminho = join(saida, nome);
+      if (existsSync(caminho) && statSync(caminho).isFile()) rmSync(caminho, { force: true });
+    }
   }
   mkdirSync(join(saida, 'testes'), { recursive: true });
-  writeFileSync(join(saida, MARCA), 'Pasta de evidência do npm run verify. O verify apaga só o que ele mesmo escreve aqui.\n');
+  escreverMarca(saida, []);
+  return new Set(arquivosProprios(saida));
+}
+
+/**
+ * Grava na marca os arquivos que esta rodada criou em `prints/` e `testes/`, para a próxima
+ * rodada apagar só eles.
+ * @param {string} saida caminho absoluto
+ * @param {Set<string>} alheios o que `prepararSaida` devolveu
+ */
+export function registrarSaida(saida, alheios) {
+  escreverMarca(saida, arquivosProprios(saida).filter((a) => !alheios.has(a)));
 }
 
 async function main() {
@@ -458,7 +491,7 @@ async function main() {
   const branch = branchAtual();
   const commit = commitAtual();
   const saida = resolve(ROOT, opcoes.saida ?? join('verify-evidencia', branch));
-  prepararSaida(saida);
+  const alheios = prepararSaida(saida);
   console.log(`verify em ${relative(ROOT, saida)}`);
 
   const gates = [];
@@ -487,6 +520,7 @@ async function main() {
   };
   writeFileSync(join(saida, 'resultado.json'), `${JSON.stringify(resultado, null, 2)}\n`);
   writeFileSync(join(saida, 'RESUMO.md'), `${resumo(resultado)}\n`);
+  registrarSaida(saida, alheios);
   console.log(`\nVeredito: ${veredito}. Resumo em ${relative(ROOT, join(saida, 'RESUMO.md'))}`);
   return veredito === 'APROVADO' ? 0 : 1;
 }

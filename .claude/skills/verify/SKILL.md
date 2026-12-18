@@ -27,8 +27,8 @@ O veredito é **APROVADO** só se todos os gates passam, todos os prints saem e 
 sai com código 0 só nesse caso. Com `--sem-gates` o melhor veredito é **PARCIAL**, que não vale como entrega.
 
 `--saida <pasta>` muda o destino. A pasta tem de estar vazia ou ser de uma rodada anterior (o verify deixa nela o
-arquivo `.verify-evidencia`); a raiz do repositório é recusada, e o verify só apaga o que ele mesmo escreve (em `prints/` e
-`testes/`, só os `.png` e `.log`; se achar outro arquivo ali, para sem apagar nada).
+arquivo `.verify-evidencia`); a raiz do repositório é recusada, e o verify só apaga o que ele mesmo escreveu: a marca lista os
+arquivos da rodada anterior em `prints/` e `testes/`, e qualquer outro arquivo ali fica.
 
 ## Qual prova cada mudança pede
 
