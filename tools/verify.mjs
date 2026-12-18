@@ -345,7 +345,13 @@ async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {stri
   try {
     const pack = spawnSync('npm', ['pack', '--json', '--pack-destination', trabalho], { cwd: ROOT, encoding: 'utf-8' });
     if (pack.status !== 0) {
-      writeFileSync(join(logs, 'npm-pack.log'), `${pack.stdout}\n${pack.stderr}`);
+      // Um npm-pack.log que já existe é de fora desta rodada: fica como está, e a saída vai só para o erro.
+      const log = join(logs, 'npm-pack.log');
+      if (existsSync(log)) {
+        const cauda = `${pack.stdout}\n${pack.stderr}`.trim().split('\n').slice(-3).join(' ');
+        return [{ consumidor: 'npm pack', ok: false, etapas: [], erro: `npm pack falhou (testes/npm-pack.log já existe e não é desta rodada): ${cauda}` }];
+      }
+      writeFileSync(log, `${pack.stdout}\n${pack.stderr}`);
       return [{ consumidor: 'npm pack', ok: false, etapas: [], erro: 'npm pack falhou (log em testes/npm-pack.log)' }];
     }
     const tarball = join(trabalho, JSON.parse(pack.stdout)[0].filename);
