@@ -18,6 +18,9 @@ fi
 # Aspas não mudam o que o shell executa (`"HEAD:main"` é `HEAD:main`): compara sem elas.
 # Fica mais estrito com texto entre aspas que cita um padrão (`-m "push to main"`).
 COMMAND=$(printf '%s' "$COMMAND" | tr -d "\"'")
+# Um comando por linha (`a && b; c | d` vira três linhas): o `$` dos padrões casa no fim de cada
+# comando, então `push origin main; echo ok` e `--add-label bug,canary; echo` também são barrados.
+SEGMENTOS=$(printf '%s\n' "$COMMAND" | sed -E 's/(&&|\|\||;|\||&)/\n/g')
 
 PADROES=(
   # git destrutivo ou na main
@@ -71,10 +74,10 @@ checar_gh_api() {
 
 while IFS= read -r trecho; do
   checar_gh_api "$trecho"
-done < <(printf '%s\n' "$COMMAND" | sed -E 's/(&&|\|\||;|\||&)/\n/g')
+done <<< "$SEGMENTOS"
 
 for padrao in "${PADROES[@]}"; do
-  if printf '%s' "$COMMAND" | grep -qE -- "$padrao"; then
+  if printf '%s\n' "$SEGMENTOS" | grep -qE -- "$padrao"; then
     echo "BLOQUEADO: o comando casa com '$padrao'. Isso é do dono (Kalléo): peça o sim dele e deixe que ele rode." >&2
     exit 2
   fi
