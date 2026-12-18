@@ -17,7 +17,9 @@ if [[ $? -ne 0 ]]; then
 fi
 # Um comando por linha (`a && b; c | d` vira três linhas), separando só nos operadores fora de
 # aspas: o `$` dos padrões casa no fim de cada comando, então `push origin main; echo ok` é barrado,
-# e `--title "a; b" --label bug,canary` continua um comando só. Depois tira as aspas, que não mudam
+# e `--title "a; b" --label bug,canary` continua um comando só. Quebra de linha dentro de aspas vira
+# espaço e `\` seguido de quebra de linha some, como no shell, para um `--body` de várias linhas ou
+# um comando continuado na linha de baixo não separarem o comando da label. Depois tira as aspas, que não mudam
 # o que o shell executa (`"HEAD:main"` é `HEAD:main`); fica mais estrito com texto entre aspas que
 # cita um padrão (`-m "push to main"`).
 SEGMENTOS=$(printf '%s' "$COMMAND" | python3 -c '
@@ -30,14 +32,18 @@ while i < len(texto):
             aspa = None
         elif c == "\\" and aspa == "\"" and i + 1 < len(texto):
             i += 1
-            saida.append(texto[i])
+            if texto[i] != "\n":
+                saida.append(texto[i])
+        elif c == "\n":
+            saida.append(" ")
         else:
             saida.append(c)
     elif c in "\"\x27":
         aspa = c
     elif c == "\\" and i + 1 < len(texto):
         i += 1
-        saida.append(texto[i])
+        if texto[i] != "\n":
+            saida.append(texto[i])
     elif c in ";&|\n":
         saida.append("\n")
     else:

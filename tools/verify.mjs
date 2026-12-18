@@ -136,11 +136,17 @@ export function selecionarStories(entradas, filtros) {
  * @param {string} cmd
  * @param {string[]} args
  * @param {{ cwd: string, log: string, env?: NodeJS.ProcessEnv }} opts
- * @returns {Promise<{ rotulo: string, ok: boolean, codigo: number | null, segundos: number, log: string }>}
+ * @returns {Promise<{ rotulo: string, ok: boolean, codigo: number | null, segundos: number, log: string, erro?: string }>}
  */
 function rodar(rotulo, cmd, args, { cwd, log, env }) {
   const inicio = Date.now();
   process.stdout.write(`  ${rotulo}… `);
+  // A rodada anterior teve os seus logs apagados; o que ainda existe aqui é de outra pessoa e fica.
+  if (existsSync(log)) {
+    const erro = `o log ${log} já existe e não é desta rodada; mova o arquivo ou use outra --saida`;
+    process.stdout.write(`FALHOU (${erro})\n`);
+    return Promise.resolve({ rotulo, ok: false, codigo: null, segundos: 0, log, erro });
+  }
   return new Promise((resolver) => {
     const filho = spawn(cmd, args, { cwd, env: { ...process.env, ...env, CI: '1', FORCE_COLOR: '0' } });
     /** @type {Buffer[]} */
@@ -238,11 +244,11 @@ function servir(/** @type {string} */ pasta) {
 }
 
 /**
- * Roda o Chrome sem bloquear o event loop e devolve o stderr. Mata o processo após `limite` ms.
+ * Roda o Chrome sem bloquear o event loop e devolve o stderr e o código de saída. Mata o processo após `limite` ms.
  * @param {string} chrome
  * @param {string[]} args
  * @param {number} [limite]
- * @returns {Promise<string>}
+ * @returns {Promise<{ stderr: string, codigo: number | null }>}
  */
 export function capturar(chrome, args, limite = 60_000) {
   return new Promise((resolver) => {
@@ -250,13 +256,13 @@ export function capturar(chrome, args, limite = 60_000) {
     let stderr = '';
     filho.stderr.on('data', (d) => (stderr += d));
     const relogio = setTimeout(() => filho.kill('SIGKILL'), limite);
-    const fim = () => {
+    const fim = (/** @type {number | null} */ codigo) => {
       clearTimeout(relogio);
-      resolver(stderr);
+      resolver({ stderr, codigo });
     };
     filho.on('error', (erro) => {
       stderr += String(erro);
-      fim();
+      fim(null);
     });
     filho.on('close', fim);
   });
@@ -290,6 +296,11 @@ async function provarStories(/** @type {ReturnType<typeof parseArgs>} */ opcoes,
       for (const modo of MODOS) {
         for (const { largura, altura } of LARGURAS) {
           const arquivo = join(pastaPrints, `${id}__${modo}__${largura}.png`);
+          // Um print que já existe é de fora desta rodada: não pode passar por print novo nem ser sobrescrito.
+          if (existsSync(arquivo)) {
+            resultado.erro = `o print ${relative(saida, arquivo)} já existe e não é desta rodada; mova o arquivo ou use outra --saida`;
+            return resultado;
+          }
           const alvo = `${url}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=mode:${modo}`;
           // Assíncrono: o servidor estático roda neste mesmo processo e precisa responder ao Chrome.
           const r = await capturar(chrome, [
@@ -303,8 +314,8 @@ async function provarStories(/** @type {ReturnType<typeof parseArgs>} */ opcoes,
             `--screenshot=${arquivo}`,
             alvo,
           ]);
-          if (!existsSync(arquivo)) {
-            resultado.erro = `print falhou em ${id} (${modo}, ${largura}px): ${r.trim().split('\n').slice(-3).join(' ')}`;
+          if (r.codigo !== 0 || !existsSync(arquivo)) {
+            resultado.erro = `print falhou em ${id} (${modo}, ${largura}px, saída ${r.codigo}): ${r.stderr.trim().split('\n').slice(-3).join(' ')}`;
             return resultado;
           }
           resultado.prints.push({ story: id, modo, largura, arquivo: relative(saida, arquivo) });
@@ -380,7 +391,7 @@ export function resumo(r) {
   if (stories?.prints.length) linhas.push('Os prints abaixo apontam para arquivos locais: anexe as imagens no PR.', '');
   if (gates.length > 0) {
     linhas.push('## Gates do CI', '', '| Gate | Resultado | Tempo | Log |', '| --- | --- | --- | --- |');
-    for (const g of gates) linhas.push(`| ${g.rotulo} | ${g.ok ? 'ok' : 'FALHOU'} | ${g.segundos}s | ${g.log} |`);
+    for (const g of gates) linhas.push(`| ${g.rotulo} | ${g.ok ? 'ok' : `FALHOU${g.erro ? `: ${g.erro}` : ''}`} | ${g.segundos}s | ${g.log} |`);
     linhas.push('');
   }
   if (stories) {

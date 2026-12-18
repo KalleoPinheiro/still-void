@@ -52,7 +52,9 @@ nunca onde há credencial que não pode vazar. Isso substitui o canary como prov
 2. **Não declare pronto com veredito REPROVADO.** Relate o que falhou, com a cauda do log.
 3. **Não publique para provar.** Nada de canary, `npm publish` ou workflow disparado; as regras deny barram, e o
    `npm pack` basta.
-4. **A skill não substitui o CI.** O CI roda tudo de novo no PR, inclusive `npm audit` e o changeset.
+4. **A skill não substitui o CI.** O CI do PR roda de novo os gates (lint, typecheck, testes, build, `lint:package`,
+   `check:treeshake`), mais `npm audit` e o changeset. Prints do Storybook e consumidores ele não roda: a prova deles
+   é só a do verify.
 5. **Print é evidência, não teste visual.** Compare com o `DESIGN.md` (*port, don't redesign*): sem sombra, fonte certa,
    um acento por vez. Diferença de token é achado, não gosto.
 
