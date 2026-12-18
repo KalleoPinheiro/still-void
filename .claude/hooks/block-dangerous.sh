@@ -15,6 +15,9 @@ if [[ $? -ne 0 ]]; then
   echo "BLOQUEADO: não consegui ler o comando do hook (JSON malformado)." >&2
   exit 2
 fi
+# Aspas não mudam o que o shell executa (`"HEAD:main"` é `HEAD:main`): compara sem elas.
+# Fica mais estrito com texto entre aspas que cita um padrão (`-m "push to main"`).
+COMMAND=$(printf '%s' "$COMMAND" | tr -d "\"'")
 
 PADROES=(
   # git destrutivo ou na main
@@ -24,8 +27,8 @@ PADROES=(
   "push([[:space:]].*)?[[:space:]]([^[:space:]]*:)?(refs/heads/)?main([[:space:]]|$)"
   "push([[:space:]].*)?[[:space:]](--delete|-d)[[:space:]]"
   "push([[:space:]].*)?[[:space:]]--(follow-)?tags"
-  # tag de versão (v1.2.3); `vendor-fix` passa
-  "push([[:space:]].*)?[[:space:]](refs/tags/)?v[0-9]"
+  # tag de versão (v1.2.3, refs/tags/v3.6); branches como `vendor-fix` e `v2-fix` passam
+  "push([[:space:]].*)?[[:space:]]([^[:space:]]*:)?(refs/tags/)?v[0-9]+\\.[0-9]"
   "reset[[:space:]]+(.*[[:space:]])?--hard"
   "clean[[:space:]]+(.*[[:space:]])?-[a-zA-Z]*f"
   "branch[[:space:]]+(.*[[:space:]])?-D"
@@ -39,8 +42,9 @@ PADROES=(
   "changeset[[:space:]]+(publish|version|tag)"
   "npm[[:space:]]+run[[:space:]]+(release|version-packages)"
   "gh[[:space:]]+workflow[[:space:]]+run"
-  # label canary em qualquer posição de uma lista (`bug,canary`), no edit e no create
-  "gh[[:space:]].*(--add-label|--label|-l)[[:space:]=]+[\"']?([^[:space:]\"']*,)?canary([,\"'[:space:]]|$)"
+  # label canary em qualquer posição de uma lista (`bug,canary`), só no `pr edit` e no `pr create`;
+  # `gh pr list --label canary` só filtra e passa
+  "gh[[:space:]](.*[[:space:]])?pr[[:space:]]+(edit|create)[[:space:]](.*[[:space:]])?(--add-label|--label|-l)[[:space:]=]+([^[:space:]]*,)?canary(,|[[:space:]]|$)"
 )
 
 bloquear() {
@@ -48,19 +52,26 @@ bloquear() {
   exit 2
 }
 
-# gh api: método e rota em qualquer ordem, com -X ou --method.
-if printf '%s' "$COMMAND" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)'; then
-  if printf '%s' "$COMMAND" | grep -qiE '(-X|--method)[[:space:]=]*["'"'"']?delete'; then
+# gh api: método e rota em qualquer ordem, com -X ou --method. Cada invocação é checada
+# sozinha, para o `-X GET` de uma não liberar a escrita de outra no mesmo comando.
+checar_gh_api() {
+  local trecho=$1
+  printf '%s' "$trecho" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' || return 0
+  if printf '%s' "$trecho" | grep -qiE '(-X|--method)[[:space:]=]*delete'; then
     bloquear "DELETE pela API do GitHub"
   fi
   # proteção de branch e rulesets: só leitura explícita (-X GET, sem campos nem --input) passa
-  if printf '%s' "$COMMAND" | grep -qE '(/protection|rulesets)'; then
-    if ! printf '%s' "$COMMAND" | grep -qiE '(-X|--method)[[:space:]=]*["'"'"']?get([[:space:]"'"'"']|$)' \
-      || printf '%s' "$COMMAND" | grep -qE '[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)'; then
+  if printf '%s' "$trecho" | grep -qE '(/protection|rulesets)'; then
+    if ! printf '%s' "$trecho" | grep -qiE '(-X|--method)[[:space:]=]*get([[:space:]]|$)' \
+      || printf '%s' "$trecho" | grep -qE '[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)'; then
       bloquear "mudança na proteção de branch ou nos rulesets"
     fi
   fi
-fi
+}
+
+while IFS= read -r trecho; do
+  checar_gh_api "$trecho"
+done < <(printf '%s\n' "$COMMAND" | sed -E 's/(&&|\|\||;|\||&)/\n/g')
 
 for padrao in "${PADROES[@]}"; do
   if printf '%s' "$COMMAND" | grep -qE -- "$padrao"; then

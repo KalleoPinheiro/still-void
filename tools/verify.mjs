@@ -312,8 +312,15 @@ async function provarStories(/** @type {ReturnType<typeof parseArgs>} */ opcoes,
   return resultado;
 }
 
-async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {string} */ saida) {
+async function provarConsumidores(/** @type {string[]} */ nomes, /** @type {string} */ saida, /** @type {boolean} */ construir) {
   const logs = join(saida, 'testes');
+  // Sem os gates ninguém rodou o build: empacotar o `dist` antigo testaria outro código.
+  if (construir) {
+    const build = await rodar('build (para o npm pack)', 'npm', ['run', 'build'], { cwd: ROOT, log: join(logs, 'build-pack.log') });
+    if (!build.ok) {
+      return [{ consumidor: 'npm pack', ok: false, etapas: [], erro: 'build antes do npm pack falhou (log em testes/build-pack.log)' }];
+    }
+  }
   const trabalho = join(tmpdir(), `still-void-verify-${process.pid}`);
   mkdirSync(trabalho, { recursive: true });
   const resultados = [];
@@ -386,7 +393,8 @@ const AJUDA = `Uso: npm run verify -- [opções]
 
   --stories <ids>          prints das stories (id ou componente, separados por vírgula) em 360/1280, dark/light
   --consumidores [nomes]   instala o pacote do branch (npm pack) no blog e no estomasystech e roda typecheck e testes
-  --sem-gates              pula os gates do CI (só enquanto ajusta prints ou consumidores; o veredito vira PARCIAL)
+  --sem-gates              pula os gates do CI (só enquanto ajusta prints ou consumidores; o veredito vira PARCIAL;
+                           com --consumidores, o build roda antes do npm pack)
   --saida <pasta>          pasta da evidência (padrão verify-evidencia/<branch>); vazia ou de uma rodada anterior
   --chrome <caminho>       Chrome/Chromium para os prints (ou a variável CHROME)
 `;
@@ -434,7 +442,7 @@ async function main() {
     }
   }
   const stories = opcoes.stories.length > 0 ? await provarStories(opcoes, saida) : null;
-  const consumidores = opcoes.consumidores.length > 0 ? await provarConsumidores(opcoes.consumidores, saida) : null;
+  const consumidores = opcoes.consumidores.length > 0 ? await provarConsumidores(opcoes.consumidores, saida, opcoes.semGates) : null;
 
   const passou = gates.every((g) => g.ok) && (stories?.ok ?? true) && (consumidores?.every((c) => c.ok) ?? true);
   // Sem os gates não há APROVADO: o melhor que uma rodada parcial consegue é PARCIAL.

@@ -63,15 +63,16 @@ O próximo agente com o conector acerta o Linear.
 
 ## 3. Regras deny
 
-`.claude/settings.json` nega por prefixo e `.claude/hooks/block-dangerous.sh` confere o comando inteiro antes de cada
-`Bash`. Juntos barram:
+`.claude/settings.json` nega por prefixo e `.claude/hooks/block-dangerous.sh` confere o comando inteiro, sem aspas e
+cada `gh api` por vez, antes de cada `Bash`. Juntos barram:
 
 - **git destrutivo:** push com destino `main` (de qualquer origem, como `feature:main`), force push (`--force`,
   `--force-with-lease`, `-f`, `+ref`), apagar branch remoto, push de tags (`--tags`, `--follow-tags`, `v1.2.3`),
   `reset --hard`, `clean -f`, `branch -D`, `checkout .`/`restore .`, `--no-verify`, `rm -rf`.
 - **publicação:** `npm publish`/`unpublish`/`deprecate`/`dist-tag`, `changeset publish`/`version`/`tag`,
   `npm run release`/`version-packages`, `gh workflow run` (o Snapshot publica canary), `gh release` e a label `canary`
-  (também dentro de uma lista, como `bug,canary`, no `gh pr edit` e no `gh pr create`).
+  (também dentro de uma lista, como `bug,canary`, no `gh pr edit` e no `gh pr create`; `gh pr list --label canary` só
+  filtra e passa).
 - **configuração do repositório:** `gh repo edit`, mudança na proteção de branch ou nos rulesets (só leitura com
   `-X GET` passa) e `DELETE` pela API, com `-X` ou `--method`, em qualquer ordem.
 
