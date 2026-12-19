@@ -61,7 +61,7 @@ const MODOS = ['dark', 'light'];
  */
 const CONSUMIDORES = {
   blog: {
-    repo: 'https://github.com/KalleoPinheiro/blog.kalleopinheiro.dev.git',
+    repo: 'https://github.com/KalleoPinheiro/blog.git',
     comandos: [
       ['typecheck', ['run', 'typecheck']],
       ['testes', ['test']],

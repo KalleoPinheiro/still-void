@@ -20,7 +20,7 @@ are `DEV-N`.
   expecting a GitHub mirror in this repo.
 - Branches/PRs reference the Linear issue ID (e.g. `dev-123-slug`, `Fixes DEV-123`).
 - Cycles are 1 week, shared across all projects; the owner's focus view is `Minha semana` in Linear.
-- Consumers: `estomasystech` and `blog.kalleopinheiro.dev` use `@still-void/ui`. Breaking changes
+- Consumers: `estomasystech` and `blog` use `@still-void/ui`. Breaking changes
   follow the Changesets flow in `CONTRIBUTING.md` and need the owner's approval before release.
   Never publish or merge on your own.
 
